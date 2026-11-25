@@ -6,4 +6,3 @@ Swing projects for the *Video game programming* subject, structured with the Mod
 | --- | --- |
 | [`fire-java`](fire-java/) | Fire effect built around the `Fire`, `Palette` and `Render` classes. |
 | [`sprite-animation`](sprite-animation/) | MVP skeleton for sprite animation (interfaces and classes for model, view and presenter). |
-| [`sprite-jumi`](sprite-jumi/) | Larger sprite animation project. It is its own Git repository (not tracked here) and has its own README. |

@@ -37,3 +37,12 @@ pnpm-debug.log*
 # Generated native projects
 ios/
 android/
+
+# Java build output
+*.class
+
+# Local assistant settings
+.claude/
+
+# Teacher's reference repo (not part of this repo)
+video-game-programming/sprite-jumi/

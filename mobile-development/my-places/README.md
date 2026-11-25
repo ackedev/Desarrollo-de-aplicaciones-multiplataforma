@@ -98,5 +98,4 @@ confirmed on a physical iPhone.
 
 ## Evidence
 
-- [Report (PDF, in Spanish)](output/pdf/MyPlaces_Memoria.pdf).
 - [Screenshots of screens and tests](docs/entrega/capturas/).

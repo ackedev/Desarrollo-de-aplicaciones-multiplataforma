@@ -10,5 +10,5 @@ Exercises done in class to review concepts and practise simple things.
 | [`windows-practice`](windows-practice/) | Swing window with `GridBagLayout`. |
 | [`threads-practice`](threads-practice/) | Java threads running at the same time. |
 
-Note: `2Ex_FileReading.java` opens `spanish.lst` with a hard-coded path from an older folder layout. Update the path
-(or run it from a folder where it resolves) before using it.
+Note: run `2Ex_FileReading.java` from the repository root; it opens `spanish.lst` with the path
+`interface-programming/week-1/spanish.lst`.

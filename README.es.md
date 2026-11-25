@@ -24,7 +24,6 @@ ejercicios hechos en clase y los proyectos más grandes de cada asignatura.
 | [`activity-3-json-jackson`](data-access/activity-3-json-jackson/) | Java, Jackson, JDOM2 | [English](data-access/activity-3-json-jackson/README.md) · Español |
 | [`client-server-practice`](process-programming/client-server-practice/) | Sockets Java, Swing | Inglés |
 | [`fire-java`](video-game-programming/fire-java/) | Java, Swing, MVP | Inglés |
-| [`routes`](mobile-development/routes/) | React Native, Expo Router | [English](mobile-development/routes/README.md) · Español |
 
 ## Convenciones
 

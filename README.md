@@ -24,7 +24,6 @@ degree. It holds the exercises done in class and the larger projects for each su
 | [`activity-3-json-jackson`](data-access/activity-3-json-jackson/) | Java, Jackson, JDOM2 | English · [Español](data-access/activity-3-json-jackson/README.es.md) |
 | [`client-server-practice`](process-programming/client-server-practice/) | Java sockets, Swing | English |
 | [`fire-java`](video-game-programming/fire-java/) | Java, Swing, MVP | English |
-| [`routes`](mobile-development/routes/) | React Native, Expo Router | English · [Español](mobile-development/routes/README.es.md) |
 
 ## Conventions
 

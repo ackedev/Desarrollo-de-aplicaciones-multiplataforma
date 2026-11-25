@@ -11,7 +11,7 @@ void main() throws IOException {
 }
 
 void ejercicio1() throws IOException {
-    Path ruta = Path.of("Programació d'interficies/spanish.lst");
+    Path ruta = Path.of("interface-programming/week-1/spanish.lst");
     var lineas = Files.readAllLines(ruta);
     Map<Character, Integer> contadorLetras = new HashMap<>();
 
@@ -37,7 +37,7 @@ void ejercicio1() throws IOException {
 }
 
 void ejercicio2() throws IOException {
-    Path ruta = Path.of("Programació d'interficies/spanish.lst");
+    Path ruta = Path.of("interface-programming/week-1/spanish.lst");
     var lineas = Files.readAllLines(ruta);
     // Numero de palabras total
     int contadorPalabras = 0;
@@ -56,7 +56,7 @@ void ejercicio3() throws IOException {
 
     // Per cadascuna de les lletres quantes paraules hi comencen
 
-    Path ruta = Path.of("Programació d'interficies/spanish.lst");
+    Path ruta = Path.of("interface-programming/week-1/spanish.lst");
     var lineas = Files.readAllLines(ruta);
     Map<Character, Integer> contadorIniciales = new HashMap<>();
 
@@ -86,7 +86,7 @@ void ejercicio3() throws IOException {
 
 void ejercicio4() throws IOException {
     // Nombre mitjà de cadascuna de les lletres per paraula
-    Path ruta = Path.of("Programació d'interficies/spanish.lst");
+    Path ruta = Path.of("interface-programming/week-1/spanish.lst");
     var lineas = Files.readAllLines(ruta);
     int totalPalabras = 0;
     Map<Character, Integer> contadorLetras = new HashMap<>();
@@ -119,7 +119,7 @@ void ejercicio4() throws IOException {
 void ejercicio5() throws IOException {
     // Nombre total de paraules que contenen cada lletra
 
-    Path ruta = Path.of("Programació d'interficies/spanish.lst");
+    Path ruta = Path.of("interface-programming/week-1/spanish.lst");
     var lineas = Files.readAllLines(ruta);
     Map<Character, Integer> contadorPalabrasPorLetra = new HashMap<>();
 

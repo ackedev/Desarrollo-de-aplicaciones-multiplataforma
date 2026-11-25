@@ -98,5 +98,4 @@ confirmado en iPhone físico el funcionamiento de la ubicación y la persistenci
 
 ## Evidencias
 
-- [Memoria en PDF](output/pdf/MyPlaces_Memoria.pdf).
 - [Capturas de las pantallas y pruebas](docs/entrega/capturas/).
