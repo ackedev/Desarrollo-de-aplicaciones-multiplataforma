@@ -21,7 +21,7 @@ degree. It holds the exercises done in class and the larger projects for each su
 | Project | Stack | README |
 | --- | --- | --- |
 | [`my-places`](mobile-development/my-places/) | React Native, Expo, public APIs | English · [Español](mobile-development/my-places/README.es.md) |
-| [`Actividad3JsonJackson`](data-access/Actividad3JsonJackson/) | Java, Jackson, JDOM2 | English · [Español](data-access/Actividad3JsonJackson/README.es.md) |
+| [`activity-3-json-jackson`](data-access/activity-3-json-jackson/) | Java, Jackson, JDOM2 | English · [Español](data-access/activity-3-json-jackson/README.es.md) |
 | [`client-server-practice`](process-programming/client-server-practice/) | Java sockets, Swing | English |
 | [`fire-java`](video-game-programming/fire-java/) | Java, Swing, MVP | English |
 | [`routes`](mobile-development/routes/) | React Native, Expo Router | English · [Español](mobile-development/routes/README.es.md) |
@@ -30,6 +30,6 @@ degree. It holds the exercises done in class and the larger projects for each su
 
 - Every folder has its own `README.md`. Small class exercises say so at the top; the larger projects are
   documented in English and Spanish (`README.md` / `README.es.md`).
-- Folder names are in English. Some Java folders and classes keep their original Spanish or Catalan names
-  because they are part of the code (package names and file paths used by the programs).
+- Folder names are in English. Java class and file names keep their original Spanish or Catalan names (`Pelicula`, `Cliente`...), and so do
+  some data files; folders and Java packages are in English.
 - Build output (`*.class`, `node_modules`, `.expo`) is not committed.

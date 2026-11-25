@@ -21,7 +21,7 @@ ejercicios hechos en clase y los proyectos más grandes de cada asignatura.
 | Proyecto | Tecnología | README |
 | --- | --- | --- |
 | [`my-places`](mobile-development/my-places/) | React Native, Expo, APIs públicas | [English](mobile-development/my-places/README.md) · Español |
-| [`Actividad3JsonJackson`](data-access/Actividad3JsonJackson/) | Java, Jackson, JDOM2 | [English](data-access/Actividad3JsonJackson/README.md) · Español |
+| [`activity-3-json-jackson`](data-access/activity-3-json-jackson/) | Java, Jackson, JDOM2 | [English](data-access/activity-3-json-jackson/README.md) · Español |
 | [`client-server-practice`](process-programming/client-server-practice/) | Sockets Java, Swing | Inglés |
 | [`fire-java`](video-game-programming/fire-java/) | Java, Swing, MVP | Inglés |
 | [`routes`](mobile-development/routes/) | React Native, Expo Router | [English](mobile-development/routes/README.md) · Español |
@@ -30,6 +30,6 @@ ejercicios hechos en clase y los proyectos más grandes de cada asignatura.
 
 - Cada carpeta tiene su propio `README.md`. Los ejercicios pequeños de clase lo indican al principio; los
   proyectos más grandes están documentados en inglés y en español (`README.md` / `README.es.md`).
-- Los nombres de carpeta están en inglés. Algunas carpetas y clases Java conservan su nombre original en
-  castellano o catalán porque forman parte del código (nombres de paquete y rutas usadas por los programas).
+- Los nombres de carpeta están en inglés. Las clases y archivos Java conservan su nombre original en castellano o catalán (`Pelicula`, `Cliente`...), y también
+  algunos archivos de datos; las carpetas y los paquetes Java están en inglés.
 - No se sube el resultado de compilar (`*.class`, `node_modules`, `.expo`).
