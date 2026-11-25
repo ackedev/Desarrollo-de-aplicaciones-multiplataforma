@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "estudi-multimedia",
+    "slug": "estudi-multimedia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-audio",
+      "expo-asset",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "L'aplicació accedeix a les teves fotos per mostrar la imatge seleccionada.",
+          "cameraPermission": "L'aplicació utilitza la càmera per fer una foto.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

@@ -12,8 +12,8 @@ export default function Home() {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Mis lugares</Text>
 
-      <Text style={styles.description}>Los sitios que quieres visitar o recordar.</Text>
-      {llocsGuardats.length === 0 ? <Text style={styles.description}>Todavía no tienes lugares guardados. Añade uno o búscalo en Descubre.</Text> : null}
+      <Text style={styles.description}>Los sitios PORNOGRÁFICOS que quieres visitar o recordar.</Text>
+      {llocsGuardats.length === 0 ? <Text style={styles.description}>Todavía no tienes lugares guardados. Eneuentralos en descubre Descubre.</Text> : null }
 
       {llocsGuardats.map((lloc) => (
         <PlaceCard key={lloc.id} lloc={lloc} />
