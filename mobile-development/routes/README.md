@@ -1,23 +1,22 @@
 # routes
 
-🌐 English · [Español](README.es.md)
+Exercises done in class to review concepts and practise simple things.
 
-A small React Native + Expo Router example to practise the **list → detail → back** flow. It uses no server, database or
-requests: the places are stored in an array. Built with Expo SDK 58.
+A small React Native + Expo Router app to practise the **list → detail → back** flow. There is no server or database:
+the places are stored in an array.
 
 ## Run
 
-Needs Node.js 22.13 or later within version 22, or a compatible LTS such as Node 24. From this folder:
+From this folder (Node.js 22.13+ or 24, Expo SDK 58):
 
 ```bash
 npm install
 npm start
 ```
 
-Scan the QR code with an Expo Go build compatible with SDK 58 (phone and computer on the same network), or use
-`npm run web` to try it in the browser.
+Scan the QR code with Expo Go, or use `npm run web` to try it in the browser.
 
-## Structure
+## How it works
 
 ```text
 src/
@@ -29,24 +28,21 @@ src/
     llocs.js          Array with the places
 ```
 
-Expo Router builds the routes from the files in `src/app/`. The brackets in `[id].jsx` mean that part of the path
-changes, so one file serves every place (`/detall/1`, `/detall/2`...).
+1. **Routes come from files.** Expo Router turns every file in `src/app/` into a route. The brackets in `[id].jsx`
+   mean that part of the path changes, so one file serves every place (`/detall/1`, `/detall/2`...).
+2. **`_layout.jsx`** declares a `Stack`: the detail opens on top of the list and going back removes it.
+3. **The list** (`index.jsx`) draws one card per place with `FlatList`. Each card has a `Link` that opens the detail
+   with the place `id`:
 
-## Key ideas
+   ```jsx
+   <Link href={{ pathname: '/detall/[id]', params: { id: lugar.id } }}>
+   ```
 
-- `Stack` (in `_layout.jsx`) works like a stack: the detail opens on top of the list and going back removes it.
-- `Link` with `pathname` and `params` opens a dynamic route; `FlatList` draws one card per place.
-- `useLocalSearchParams()` reads the `id`, and `find()` looks the place up. A missing place shows "not found".
-- `router.back()` goes back; `router.canGoBack()` checks the history and `router.replace('/')` falls back to home.
-- The header title is set with `Stack.Screen options`, computed from the place data.
+4. **The detail** (`[id].jsx`) reads the `id` with `useLocalSearchParams()` and looks the place up with `find()`.
+   If it does not exist, it shows "not found".
+5. **Back button:** `router.back()` goes back; if there is no history it falls back to `router.replace('/')`.
 
-The full step-by-step tutorial (in Spanish) is in [README.es.md](README.es.md).
+## Try it
 
-## Check the code
-
-```bash
-npm run lint
-npm run typecheck
-```
-
-The screens are plain JavaScript; TypeScript is only used to check `.js`/`.jsx` files (`checkJs`).
+- Add a fourth place to `src/data/llocs.js` (with a new `id`): its card and detail work without creating a new screen.
+- Open `/detall/999` in the browser and check the "not found" message.

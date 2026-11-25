@@ -5,7 +5,7 @@ React Native apps with Expo for the *Multimedia and mobile device programming* s
 | Folder | What it is | README |
 | --- | --- | --- |
 | [`my-places`](my-places/) | Save places and cities using public APIs. The largest project. | English · [Español](my-places/README.es.md) |
-| [`routes`](routes/) | List → detail → back with Expo Router. | English · [Español](routes/README.es.md) |
+| [`routes`](routes/) | List → detail → back with Expo Router. | English |
 | [`games-list`](games-list/) | Mobile Devices Project 1. | English |
 | [`multimedia-study`](multimedia-study/) | Camera and gallery with `expo-image-picker`. | English |
 | [`windows-practice`](windows-practice/) | Practising screens in Expo. | English |
