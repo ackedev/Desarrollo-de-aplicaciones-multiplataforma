@@ -1,6 +1,6 @@
-package src.view;
+package view;
 
-import src.presenter.IPresenter;
+import presenter.IPresenter;
 
 public interface IView {
     void setPresenter(IPresenter presenter);

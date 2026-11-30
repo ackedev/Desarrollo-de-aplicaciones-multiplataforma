@@ -1,4 +1,4 @@
-package src.model;
+package model;
 public class ColorTargetDTO {
     private final int temperature;
     private final int red;

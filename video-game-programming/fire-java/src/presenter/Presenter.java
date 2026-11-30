@@ -1,9 +1,9 @@
-package src.presenter;
+package presenter;
 
 import java.awt.image.BufferedImage;
 
-import src.model.IModel;
-import src.view.IView;
+import model.IModel;
+import view.IView;
 
 public class Presenter implements IPresenter {
     private final IModel model;

@@ -1,4 +1,4 @@
-package src.model;
+package model;
 import java.util.Random;
 public class Fire {
     private final int sparksPercentage =40;

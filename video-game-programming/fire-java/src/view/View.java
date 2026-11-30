@@ -1,11 +1,11 @@
-package src.view;
+package view;
 
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 
 import javax.swing.JFrame;
 
-import src.presenter.IPresenter;
+import presenter.IPresenter;
 
 
 public class View implements IView, Runnable {

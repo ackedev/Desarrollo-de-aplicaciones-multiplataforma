@@ -1,4 +1,4 @@
-package src.presenter;
+package presenter;
 
 import java.awt.image.BufferedImage;
 
