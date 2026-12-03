@@ -13,7 +13,7 @@ degree. It holds the exercises done in class and the larger projects for each su
 | [`libraries`](libraries/) | Shared libraries | JARs used by several activities. |
 | [`video-game-programming`](video-game-programming/) | Video game programming | Swing projects with MVP: a fire effect and sprite animation. |
 | [`interface-programming`](interface-programming/) | Interface programming | First-week exercises: Java basics, files, windows and threads. |
-| [`process-programming`](process-programming/) | Process programming | Threads (producer/consumer) and a TCP client/server practice. |
+| [`process-programming`](process-programming/) | Process programming | Threads (producer/consumer, exam practice) and a TCP client/server practice. |
 | [`mobile-development`](mobile-development/) | Multimedia and mobile device programming | React Native apps with Expo. |
 
 ## Featured projects

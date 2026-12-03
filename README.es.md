@@ -13,7 +13,7 @@ ejercicios hechos en clase y los proyectos más grandes de cada asignatura.
 | [`libraries`](libraries/) | Librerías compartidas | JAR que usan varias actividades. |
 | [`video-game-programming`](video-game-programming/) | Programación de videojuegos | Proyectos Swing con MVP: un efecto de fuego y animación de sprites. |
 | [`interface-programming`](interface-programming/) | Programación de interfaces | Ejercicios de la primera semana: Java básico, ficheros, ventanas e hilos. |
-| [`process-programming`](process-programming/) | Programación de procesos | Hilos (productor/consumidor) y práctica de cliente/servidor TCP. |
+| [`process-programming`](process-programming/) | Programación de procesos | Hilos (productor/consumidor, práctica de examen) y práctica de cliente/servidor TCP. |
 | [`mobile-development`](mobile-development/) | Programación multimedia y de dispositivos móviles | Apps React Native con Expo. |
 
 ## Proyectos destacados
