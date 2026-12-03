@@ -1,5 +1,6 @@
 package presenter;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 import model.IModel;
@@ -26,4 +27,9 @@ public class Presenter implements IPresenter {
     public BufferedImage getImage(){
         return model.getImage();
     }
+
+    @Override public void onStart(){ model.setRunning(true); }
+    @Override public void onStop(){ model.setRunning(false); }
+    @Override public void onPowerChanged(int percentage){ model.setPower(percentage); }
+    @Override public void onColorChanged(Color color){ model.setColor(color); }
 }

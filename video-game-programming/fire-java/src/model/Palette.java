@@ -15,12 +15,7 @@ public Palette (List<ColorTargetDTO> targets){
         int range = to.getTemperature() - from.getTemperature();
         
         for (int t = from.getTemperature(); t<= to.getTemperature();t++){
-            double ratio = (double)(t - from.getTemperature())/range;//valor entre 0 y  1
-        // Ejemplos (tramo from=0 -> to=20, range=20, canal rojo de 0 a 224):
-        // 1) t=0  -> ratio = (0-0)/20  = 0.0  -> red = 0 + (224-0)*0.0  = 0    (negro, inicio del tramo)
-        // 2) t=10 -> ratio = (10-0)/20 = 0.5  -> red = 0 + (224-0)*0.5  = 112  (mitad del camino)
-        // 3) t=20 -> ratio = (20-0)/20 = 1.0  -> red = 0 + (224-0)*1.0  = 224  (rojo completo, final del tramo)
-
+            double ratio = (double)(t - from.getTemperature())/range;     //valor entre 0 y  1
             int alpha = mix(from.getAlpha(),to.getAlpha(),ratio);
             int green = mix(from.getGreen(),to.getGreen(),ratio);
             int blue = mix(from.getBlue(),to.getBlue(),ratio);
@@ -37,6 +32,17 @@ public int color (int temperatura){
 private int mix (int v1,int v2,double ratio){
     return (int) Math.round(v1 + (v2-v1)*ratio);
 }
+
+    // Misma forma que la paleta original, pero con el color elegido en medio
+    public static Palette createPalette(Color base){
+        List<ColorTargetDTO> targets = new ArrayList<>();
+        targets.add(new ColorTargetDTO(0, 0, 0, 0, 0));
+        targets.add(new ColorTargetDTO(8, (int)(base.getRed()*0.6), (int)(base.getGreen()*0.6), (int)(base.getBlue()*0.6), 255));
+        targets.add(new ColorTargetDTO(80, base.getRed(), base.getGreen(), base.getBlue(), 255));
+        targets.add(new ColorTargetDTO(255, 255, 255, 255, 255));
+
+        return new Palette(targets);
+    }
 
     public static Palette createPalette(){
         List<ColorTargetDTO> targets = new ArrayList<>();

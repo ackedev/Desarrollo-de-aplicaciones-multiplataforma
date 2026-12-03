@@ -1,7 +1,7 @@
 package model;
 import java.util.Random;
 public class Fire {
-    private final int sparksPercentage =40;
+    private volatile int sparksPercentage =40;   // volatile: lo cambia el hilo de la UI y lo lee el del modelo
     private final int CoolPointsPercentage =30;
     private final int randomizer = 1;
 
@@ -47,12 +47,16 @@ public class Fire {
                 int center = temperatures [y+1][x];
                 int right = temperatures [y+1][Math.min(x+1, width -1)];
             
-                int t = (actual + left +right + center)/4;
+                int t = (actual + left +right + center)/4 -1;
 
             temperatures[y][x] = Math.max(t, 0);
             
             }
         }
+    }
+
+    public void setSparksPercentage(int percentage){
+        sparksPercentage = Math.max(0, Math.min(100, percentage));
     }
 
     public int [][] getTemperature(){return temperatures;}

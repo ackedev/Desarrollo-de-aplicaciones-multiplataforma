@@ -1,11 +1,14 @@
 package model;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 public class Model implements IModel, Runnable {
     private final int width = 320;
     private final int height = 200;
     private final int frameMS = 33;  // 30fps
+
+    private volatile boolean running = true;   // Start/Stop del panel
 
     private final Fire fire;
     private final Render render;
@@ -17,16 +20,16 @@ public class Model implements IModel, Runnable {
 
     @Override
     public void start() {
-        Thread thread = new Thread(this, "Model-Fire");// Modelo inciia el hilo
-        thread.setDaemon(true);// El hilo se cierra al cerrar el program
-        thread.start();// El hilo ejecuta
+        Thread thread = new Thread(this, "Model-Fire");         // Modelo incia el hilo
+        thread.setDaemon(true);                                 // El hilo se cierra al cerrar el program
+        thread.start();                                         // El hilo ejecuta
 
     }
 
     @Override
     public void run() {
         while (true) {
-            update();
+            if (running) update();
             try {
                 Thread.sleep(frameMS);
 
@@ -43,6 +46,17 @@ public class Model implements IModel, Runnable {
 
     }
     
+    @Override
+    public void setRunning(boolean running) { this.running = running; }
+
+    @Override
+    public void setPower(int percentage) { fire.setSparksPercentage(percentage); }
+
+    @Override
+    public void setColor(Color color) {
+        render.setPalette(color == null ? Palette.createPalette() : Palette.createPalette(color));
+    }
+
     @Override
     public BufferedImage getImage() {
         return render.getImage(fire);

@@ -4,7 +4,7 @@ import java.awt.image.BufferedImage;
 
 public class Render {
     private final Fire fire;
-    private final Palette palette;
+    private volatile Palette palette;
     private final BufferedImage image;
 
     public Render (Fire fire,Palette palette){
@@ -14,7 +14,12 @@ public class Render {
     
     }
 
+    public void setPalette(Palette palette){
+        this.palette = palette;
+    }
+
     public BufferedImage getImage(Fire fire){
+        Palette palette = this.palette;   // una sola lectura por frame
         int[][] temperatures = fire.getTemperature();
 
         for (int y = 0; y < fire.getHeight(); y++) {
