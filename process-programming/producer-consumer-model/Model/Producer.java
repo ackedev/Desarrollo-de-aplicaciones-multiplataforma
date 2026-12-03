@@ -1,20 +1,31 @@
 package producerconsumer.Model;
 
 public class Producer implements Runnable {
-    private Resource resource;
-    private int produced;
-    
-    public Producer(Resource resource, int produced){
+    private final Resource resource;
+    private final int type;
+    private final Config config;
+
+    public Producer(Resource resource, int type, Config config) {
         this.resource = resource;
-        this.produced = produced;
+        this.type = type;
+        this.config = config;
     }
-    @Override 
-    public void run(){
-        String threadName = Thread.currentThread().getName();
 
-        for(int i = 0; i < produced; i++){
-            resource.generateNewProduct();
+    @Override
+    public void run() {
+        try {
+            int total = config.produceTotal(); // -1 = unlimited
+            int done = 0;
+            while (total < 0 || done < total) {
+                Thread.sleep(config.produceTime()); // simulates the work
+                if (resource.isProducing()) {
+                    resource.produce(type);
+                    done++;
+                }
+            }
+            resource.log(Thread.currentThread().getName() + " finished (" + done + " units)");
+        } catch (InterruptedException e) {
+            // stop() interrupted us: just finish
         }
-
     }
 }

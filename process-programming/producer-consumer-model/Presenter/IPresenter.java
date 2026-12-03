@@ -1,7 +1,9 @@
 package producerconsumer.Presenter;
 
-
 public interface IPresenter {
-    void execute();
-    
+    void start();
+    void onStart();
+    void onStop();
+    void onProducingChanged(boolean producing);
+    void onConsumingChanged(boolean consuming);
 }
