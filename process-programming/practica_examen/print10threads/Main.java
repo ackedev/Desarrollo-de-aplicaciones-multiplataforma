@@ -14,10 +14,6 @@ public class Main{
             hilos[i].start();
 
         }   
-        
-        for (int i = 0; i < 10; i++) {
-            hilos[i].join();
-        }
 
         for (int i = 0; i < 10; i++) {
             System.out.println("Hilo " + i + " con el caracter " + simbolos[i] + " tardó: " + tiempos[i] + " ms");
