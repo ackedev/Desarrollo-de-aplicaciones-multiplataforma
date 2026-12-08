@@ -15,8 +15,15 @@ public class Jugador extends Thread {
 
     @Override
     public void run() {
-        // TODO: repetir 'golpes' veces: golpear con 'id' y contar en total
-        // TODO: tratar InterruptedException (Thread.currentThread().interrupt() y return)
+        try {
+            for (int i = 0; i < golpes; i++) {
+                mesa.golpear(id);
+                total++;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
     }
 
     public int getTotal() {

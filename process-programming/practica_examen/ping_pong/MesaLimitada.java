@@ -5,9 +5,13 @@ public class MesaLimitada implements Mesa {
 
     @Override
     public synchronized void golpear(int jugador) throws InterruptedException {
-        // TODO: mientras no sea el turno de 'jugador', esperar (while + wait)
-        // TODO: mostrar el golpe con Visor
-        // TODO: cambiar el turno al otro jugador
-        // TODO: avisar a los demás (notifyAll)
+        while (turno != jugador) {
+            wait();
+        }
+
+        Visor.mostrar("Jugador: " + jugador + " golpea");
+
+        turno = 3 - turno;
+        notifyAll();
     }
 }
