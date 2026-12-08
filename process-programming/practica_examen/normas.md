@@ -1,20 +1,15 @@
-Tenemos que crear un programa que ejecute 10 hilos, que cada uno saque un simbolo por consola uans 5.000 veces
-Y al final medir el tiempo que ha tardado cada uno. 
+
+Practica 3 - Crear un servidor multihilo que rechace todos los clientes que no se identifiquen con un contraseña que esta hardcodeada en el servidor 
+- Para esto tenemos que usar el codigo de /Users/aleix/Code/DAM-Programming/process-programming/client-server-practice 
 
 
-Tenemos que crear hilos que escriben numeros y otros que escriban letras, pero no puede haber 2 hilos escribiendo lo mismo a la vez
-Es decir, maximo uno de caracteres y uno de numeros a la vez. Tenemos que proteger las regiones criticas con el syncronize
-
-
-[2/12/26, 20:26:03] ~ Arturo: crear un servidor multihilo que rechace todos los clientes que no se identifiquen con un contraseña que esta hardcodeada en el servidor
-[2/12/26, 20:26:21] ~ Arturo: programa de hilos que escriben numeros e hilos que escriben letras, pero no podra haber dos hilos del mismo tipo escribiendo a la vez
-[2/12/26, 20:26:25] ~ Arturo: lanzar 10 hilos que cada uno tenga un caracter diferente y que cuando acabe el programa salga cuando ha tardado cada hilo en ejecutarse
+practica 2 - Programa de hilos que escriben numeros e hilos que escriben letras, pero no podra haber dos hilos del mismo tipo escribiendo a la vez
 
 
 
 
 
-// Examen - No importa practicas
+// Examen - No importa practicas - 
 Nos da un random y nos dara interface que tenemos que saber implementar 
 Practicar @Override 
 
