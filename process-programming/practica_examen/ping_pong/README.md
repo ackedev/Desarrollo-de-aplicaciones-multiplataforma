@@ -8,7 +8,7 @@ Reglas:
 - Cada jugador golpea 5 veces. Al final se muestra cuántas veces golpeó cada uno.
 
 Ya están hechos: `Main`, `Mesa` (interfaz), `Visor`, `Jugador` (constructor y `getTotal()`).
-Hay que completar: `MesaLimitada` (`golpear`) y el `run()` de `Jugador`.
+Completado: `MesaLimitada` (`golpear`, con `while` + `wait`/`notifyAll`) y el `run()` de `Jugador`.
 
 Compilar y ejecutar desde `practica_examen`:
 
