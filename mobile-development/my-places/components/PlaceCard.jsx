@@ -1,15 +1,20 @@
-import { useContext, useEffect, useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
-import { colors } from '../constants/colors';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { colors, fonts, hardShadow, nativeDriver, springs } from '../constants/colors';
 import { PlacesContext } from '../context/PlacesContext';
 import { consultarResumWikipedia } from '../services/properApi';
+import PixelIcon from './PixelIcon';
+import RetroButton from './RetroButton';
 
 export default function PlaceCard({ lloc }) {
     const { setLlocs, senseConnexio } = useContext(PlacesContext);
+    const router = useRouter();
     const [error, setError] = useState('');
     const [intent, setIntent] = useState(0);
-    const necessitaResum = lloc.id.startsWith('wiki-es-') && (
+    const escala = useRef(new Animated.Value(1)).current;
+    const esWikipedia = lloc.id.startsWith('wiki-es-');
+    const necessitaResum = esWikipedia && (
         !lloc.descripcio || lloc.descripcio === 'Lugar cercano con artículo en Wikipedia en español'
     );
 
@@ -38,43 +43,57 @@ export default function PlaceCard({ lloc }) {
         return () => { actiu = false; };
     }, [lloc.id, necessitaResum, setLlocs, intent, senseConnexio]);
 
-    return (
-    <View style={styles.container}>
-        <Text style={styles.title}>{lloc.nom}</Text>
-        {necessitaResum ? (
-            <View style={{ gap: 8 }}>
-                <Text style={styles.description} accessibilityRole={error ? 'alert' : undefined}>
-                    {error || 'Cargando descripción…'}
-                </Text>
-                {error ? <Button title="Reintentar descripción" disabled={senseConnexio} onPress={() => setIntent(intent + 1)} color={colors.blue} /> : null}
-            </View>
-        ) : <Text style={styles.description} numberOfLines={3}>{lloc.descripcio}</Text>}
+    function animar(valor) {
+        Animated.spring(escala, { toValue: valor, ...springs.pop, useNativeDriver: nativeDriver }).start();
+    }
 
-        <Link href={{ pathname: '/detall/[id]', params: { id: lloc.id } }} style={styles.link}>
-        Ver detalle
-        </Link>
-    </View>
+    return (
+        <Animated.View style={{ transform: [{ scale: escala }] }}>
+            <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`${lloc.nom}. Ver detalle`}
+                onPress={() => router.push({ pathname: '/detall/[id]', params: { id: lloc.id } })}
+                onPressIn={() => animar(0.96)}
+                onPressOut={() => animar(1)}
+                style={styles.card}
+            >
+                <View style={styles.top}>
+                    <View style={[styles.tag, { backgroundColor: esWikipedia ? colors.sky : colors.mustard }]}>
+                        <PixelIcon name={esWikipedia ? 'book' : 'pin'} size={10} />
+                        <Text style={styles.tagText}>{esWikipedia ? 'WIKIPEDIA' : 'MANUAL'}</Text>
+                    </View>
+                    <PixelIcon name="arrow" size={16} />
+                </View>
+
+                <Text style={styles.title}>{lloc.nom}</Text>
+
+                {necessitaResum ? (
+                    <View style={{ gap: 8 }}>
+                        <Text style={styles.description} accessibilityRole={error ? 'alert' : undefined}>
+                            {error || 'Cargando descripción…'}
+                        </Text>
+                        {error ? <RetroButton small title="Reintentar" color={colors.card} disabled={senseConnexio} onPress={() => setIntent(intent + 1)} /> : null}
+                    </View>
+                ) : lloc.descripcio ? (
+                    <Text style={styles.description} numberOfLines={3}>{lloc.descripcio}</Text>
+                ) : null}
+            </Pressable>
+        </Animated.View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        backgroundColor: colors.white,
-        padding: 20,
-        gap: 12,
-        borderWidth: 1,
-        borderColor: '#D7E5F4',
-        borderRadius: 16,
-},
-    title: {
-        color: colors.blue,
-        fontSize: 22,
-        fontWeight: 'bold',
-},
-    description: {
-    color: colors.text,
-    fontSize: 16,
-    lineHeight: 24,
-},
-    link: { color: colors.blue, fontSize: 16, paddingVertical: 6 },
+    card: {
+        backgroundColor: colors.card, padding: 18, gap: 10,
+        borderWidth: 3, borderColor: colors.ink, borderRadius: 8, ...hardShadow(5),
+        marginRight: 5, marginBottom: 5,
+    },
+    top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    tag: {
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        borderWidth: 2, borderColor: colors.ink, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3,
+    },
+    tagText: { fontFamily: fonts.pixel, fontSize: 10, color: colors.ink },
+    title: { fontFamily: fonts.mono, fontSize: 30, lineHeight: 30, color: colors.ink },
+    description: { fontFamily: fonts.mono, fontSize: 20, lineHeight: 22, color: colors.muted },
 });

@@ -1,26 +1,42 @@
-import { Button, ScrollView, Text, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { useContext, useState } from 'react';
 import { PlacesContext } from '../../context/PlacesContext';
-import { colors } from '../../constants/colors';
+import { colors, fonts, hardShadow } from '../../constants/colors';
 import CityCard from '../../components/CityCard';
+import Screen from '../../components/Screen';
+import FadeIn from '../../components/FadeIn';
+import RetroButton from '../../components/RetroButton';
 import { consultarResumWikipedia } from '../../services/properApi';
+import { obrirGoogleMaps, teCoordenades } from '../../services/mapes';
 
 export default function Detall() {
     const [carregant, setCarregant] = useState(false);
     const [error, setError] = useState('');
+    const [confirmar, setConfirmar] = useState(false);
     const { id } = useLocalSearchParams();
     const { llocs, setLlocs, senseConnexio } = useContext(PlacesContext);
     const router = useRouter();
 
-    function eliminar() {
-        setLlocs((actuals) => actuals.filter((lloc) => lloc.id !== id));
-        router.replace(lloc?.tipus === 'ciutat' ? '/mis-ciudades' : '/');
-    }
-    
     const lloc = llocs.find((lloc) => lloc.id === id);
     const esWikipedia = lloc?.id.startsWith('wiki-es-');
     const pageid = esWikipedia ? Number(lloc.id.slice('wiki-es-'.length)) : null;
+
+    // Si no se confirma en 3 s, el botón de eliminar vuelve a su estado normal.
+    useEffect(() => {
+        if (!confirmar) return;
+        const temps = setTimeout(() => setConfirmar(false), 3000);
+        return () => clearTimeout(temps);
+    }, [confirmar]);
+
+    function eliminar() {
+        if (!confirmar) {
+            setConfirmar(true);
+            return;
+        }
+        setLlocs((actuals) => actuals.filter((actual) => actual.id !== id));
+        router.replace(lloc?.tipus === 'ciutat' ? '/mis-ciudades' : '/');
+    }
 
     async function carregarResum() {
         if (senseConnexio) {
@@ -42,42 +58,80 @@ export default function Detall() {
         }
     }
 
+    async function obrirMapa() {
+        try {
+            await obrirGoogleMaps(lloc.latitude, lloc.longitude);
+        } catch {
+            setError('No se pudo abrir Google Maps.');
+        }
+    }
+
     if (!lloc) {
-        return <Text> Lugar no encontrado</Text>
+        return (
+            <Screen title="Ups" subtitle="Lugar no encontrado." back />
+        );
     }
 
     return (
-        <ScrollView contentContainerStyle={{ padding: 24, gap: 12, backgroundColor: colors.white }}>
-            
-            {lloc.tipus === 'ciutat' ? <CityCard lloc={lloc} mostrarEnllac={false} /> : (
-                <View style={{ gap: 12 }}>
-                    <Text style={{ color: colors.blue, fontSize: 26, fontWeight: 'bold' }}>{lloc.nom}</Text>
-                    <Text style={{ color: colors.text, fontSize: 17, lineHeight: 26 }}>{lloc.descripcio}</Text>
-                </View>
-            )}
+        <Screen title={lloc.tipus === 'ciutat' ? 'Ciudad' : 'Detalle'} back>
+            <FadeIn delay={60}>
+                {lloc.tipus === 'ciutat' ? <CityCard lloc={lloc} mostrarEnllac={false} /> : (
+                    <View style={styles.card}>
+                        <Text style={styles.nom}>{lloc.nom}</Text>
+                        {lloc.descripcio ? <Text style={styles.text}>{lloc.descripcio}</Text> : null}
+                        {teCoordenades(lloc) ? (
+                            <Text style={styles.coords}>
+                                LAT {lloc.latitude.toFixed(5)} · LON {lloc.longitude.toFixed(5)}
+                            </Text>
+                        ) : null}
+                    </View>
+                )}
+            </FadeIn>
 
-            {esWikipedia && (
-                <View style={{ gap: 12 }}>
-                    <Button
-                        title="Ampliar información"
+            <FadeIn delay={130} style={styles.accions}>
+                {teCoordenades(lloc) ? (
+                    <RetroButton title="Ver en Google Maps" icon="map" color={colors.teal} textColor={colors.card} onPress={obrirMapa} />
+                ) : null}
+                {esWikipedia ? (
+                    <RetroButton
+                        title={carregant ? 'Consultando…' : 'Ampliar información'}
+                        icon="book"
+                        color={colors.sky}
                         onPress={carregarResum}
                         disabled={carregant || senseConnexio}
-                        color={colors.blue}
                     />
-                    {carregant ? <Text>Consultando Wikipedia…</Text> : null}
-                    {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-                    <Link href={`https://es.wikipedia.org/?curid=${pageid}`} style={{ color: colors.blue }}>
-                        Leer en Wikipedia
-                    </Link>
-                    <Link href="https://creativecommons.org/licenses/by-sa/4.0/" style={{ color: colors.blue }}>
-                        Texto de Wikipedia · CC BY-SA 4.0
-                    </Link>
-                </View>
-            )}
+                ) : null}
+                {error ? <Text accessibilityRole="alert" style={styles.error}>▲ {error}</Text> : null}
+                <RetroButton
+                    title={confirmar ? '¿Seguro? Toca otra vez' : 'Eliminar lugar'}
+                    icon="trash"
+                    color={confirmar ? colors.berry : colors.card}
+                    textColor={confirmar ? colors.card : colors.ink}
+                    onPress={eliminar}
+                />
+            </FadeIn>
 
-            {lloc.tipus === 'ciutat' ? <Text>Temperatura de Open-Meteo</Text> : null}
-
-            <Button title="Eliminar lugar" onPress={eliminar} color={colors.blue} />
-        </ScrollView>
+            {esWikipedia ? (
+                <FadeIn delay={200} style={{ gap: 6 }}>
+                    <Link href={`https://es.wikipedia.org/?curid=${pageid}`} style={styles.link}>Leer en Wikipedia</Link>
+                    <Link href="https://creativecommons.org/licenses/by-sa/4.0/" style={styles.link}>Texto de Wikipedia · CC BY-SA 4.0</Link>
+                </FadeIn>
+            ) : null}
+            {lloc.tipus === 'ciutat' ? <Text style={styles.link}>Temperatura de Open-Meteo</Text> : null}
+        </Screen>
     );
 }
+
+const styles = StyleSheet.create({
+    card: {
+        padding: 18, gap: 12, backgroundColor: colors.card,
+        borderWidth: 3, borderColor: colors.ink, borderRadius: 8, ...hardShadow(5),
+        marginRight: 5, marginBottom: 5,
+    },
+    nom: { fontFamily: fonts.mono, fontSize: 36, lineHeight: 36, color: colors.ink },
+    text: { fontFamily: fonts.mono, fontSize: 22, lineHeight: 24, color: colors.ink },
+    coords: { fontFamily: fonts.pixel, fontSize: 11, color: colors.muted },
+    accions: { gap: 14 },
+    error: { fontFamily: fonts.mono, fontSize: 22, color: colors.berry },
+    link: { fontFamily: fonts.mono, fontSize: 18, color: colors.muted, textDecorationLine: 'underline' },
+});

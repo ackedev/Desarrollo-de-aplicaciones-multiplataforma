@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
+import { colors, fonts } from '../constants/colors';
 import { carregarLlocs, desarLlocs } from '../storage/placesStorage';
 import { useNetInfo } from '@react-native-community/netinfo';
 
@@ -43,12 +44,22 @@ export function PlacesProvider({ children }) {
     }, [llocs, carregat]);
 
     if (!carregat) {
-        return <Text accessibilityRole="alert">{error || 'Cargando lugares…'}</Text>;
+        return (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, padding: 24 }}>
+                <Text accessibilityRole="alert" style={{ fontFamily: fonts.pixel, fontSize: 16, color: colors.ink, textAlign: 'center' }}>
+                    {error || 'CARGANDO…'}
+                </Text>
+            </View>
+        );
     }
 
     return (
         <PlacesContext.Provider value={{ llocs, setLlocs, xarxa, senseConnexio }}>
-            {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+            {error ? (
+                <Text accessibilityRole="alert" style={{ backgroundColor: colors.berry, color: colors.card, fontFamily: fonts.mono, fontSize: 18, padding: 8, textAlign: 'center' }}>
+                    {error}
+                </Text>
+            ) : null}
             {children}
         </PlacesContext.Provider>
     );
