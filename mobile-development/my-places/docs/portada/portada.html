@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Pixel; src: url("../../node_modules/@expo-google-fonts/silkscreen/700Bold/Silkscreen_700Bold.ttf"); }
+@font-face { font-family: Mono; src: url("../../node_modules/@expo-google-fonts/vt323/400Regular/VT323_400Regular.ttf"); }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1600px; height: 900px; overflow: hidden; }
+body {
+  background-color: #F4E8D4;
+  background-image:
+    linear-gradient(rgba(35,27,46,.05) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(35,27,46,.05) 2px, transparent 2px);
+  background-size: 32px 32px;
+  font-family: Mono; color: #231B2E; position: relative;
+}
+.sol { position: absolute; right: 170px; top: 60px; width: 520px; height: 520px; border-radius: 50%;
+  background: repeating-linear-gradient(180deg, #F4B942 0 34px, transparent 34px 46px); opacity: .9; }
+.text { position: absolute; left: 96px; top: 140px; width: 600px; }
+.stripes { display: flex; gap: 8px; margin-bottom: 34px; }
+.stripes i { display: block; width: 70px; height: 12px; }
+h1 { font-family: Pixel; font-size: 84px; line-height: 1; letter-spacing: 2px; text-shadow: 7px 7px 0 #F26B38; }
+.lema { font-size: 42px; line-height: 1.1; margin-top: 30px; color: #231B2E; }
+.lema b { white-space: nowrap; font-weight: normal; background: #231B2E; color: #F4B942; padding: 0 8px; }
+.punts { margin-top: 34px; display: grid; gap: 10px; font-size: 32px; color: #6E5F57; }
+.punts span::before { content: "■ "; color: #F26B38; }
+.tags { position: absolute; left: 96px; bottom: 70px; display: flex; gap: 14px; }
+.tags span { font-family: Pixel; font-size: 18px; padding: 10px 14px; background: #FFF8EC;
+  border: 3px solid #231B2E; border-radius: 6px; box-shadow: 4px 4px 0 #231B2E; }
+.phone { position: absolute; width: 300px; height: 652px; border-radius: 54px; background: #231B2E;
+  padding: 13px; box-shadow: 14px 14px 0 #F26B38; }
+.phone img { width: 100%; height: 100%; border-radius: 42px; display: block; }
+.p1 { left: 760px; top: 160px; transform: rotate(-7deg); box-shadow: 14px 14px 0 #2A9D8F; }
+.p2 { left: 990px; top: 110px; z-index: 2; }
+.p3 { left: 1220px; top: 170px; transform: rotate(7deg); box-shadow: 14px 14px 0 #D94F70; }
+</style></head><body>
+<div class="sol"></div>
+<div class="text">
+  <div class="stripes"><i style="background:#F26B38"></i><i style="background:#F4B942"></i><i style="background:#2A9D8F"></i><i style="background:#D94F70"></i></div>
+  <h1>MYPLACES</h1>
+  <p class="lema">Descubre, guarda y recuerda<br>los lugares de tu ciudad <b>en 8 bits</b>.</p>
+  <div class="punts">
+    <span>Monumentos cerca de ti, hasta 100 km</span>
+    <span>Fotos de Wikipedia con filtro pixel art</span>
+    <span>Tiempo, previsión y calidad del aire</span>
+  </div>
+</div>
+<div class="tags"><span>REACT NATIVE</span><span>EXPO</span><span>SKIA</span><span>WIKIDATA</span></div>
+<div class="phone p1"><img src="./01-descubre.png"></div>
+<div class="phone p3"><img src="./03-tiempo.png"></div>
+<div class="phone p2"><img src="./02-detalle.png"></div>
+</body></html>

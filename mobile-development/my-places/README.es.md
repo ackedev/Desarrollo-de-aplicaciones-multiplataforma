@@ -2,6 +2,14 @@
 
 🌐 [English](README.md) · Español
 
+![Portada de MyPlaces: tres pantallas de la app en iPhone con estética retro](docs/portada/portada.png)
+
+| Descubre | Detalle | Tiempo y aire | Ciudades |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/portada/01-descubre.png" width="190" alt="Descubre con fotos de Wikipedia pixeladas"> | <img src="docs/portada/02-detalle.png" width="190" alt="Vista previa de un lugar con su resumen"> | <img src="docs/portada/03-tiempo.png" width="190" alt="Previsión de 7 días y calidad del aire"> | <img src="docs/portada/04-ciudades.png" width="190" alt="Búsqueda de ciudades con banderas"> |
+
+*Capturas del simulador iPhone 18 Pro (iOS 27.2) con Expo Go.*
+
 Práctica 2 de Programación multimedia y dispositivos móviles. Aplicación con
 React Native, Expo SDK 58 y JavaScript para guardar lugares y ciudades, con una
 interfaz de estética retro: fuentes pixel, iconos en pixel art y fotos pasadas por
@@ -138,3 +146,4 @@ confirmado en iPhone físico el funcionamiento de la ubicación y la persistenci
 ## Evidencias
 
 - [Capturas de las pantallas y pruebas](docs/entrega/capturas/).
+- [Portada y capturas del diseño retro](docs/portada/); `portada.html` genera la portada.

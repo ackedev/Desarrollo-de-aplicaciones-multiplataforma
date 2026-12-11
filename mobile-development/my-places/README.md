@@ -2,6 +2,14 @@
 
 🌐 English · [Español](README.es.md)
 
+![MyPlaces cover: three retro-styled app screens on iPhone](docs/portada/portada.png)
+
+| Discover | Detail | Weather and air | Cities |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/portada/01-descubre.png" width="190" alt="Discover with pixelated Wikipedia photos"> | <img src="docs/portada/02-detalle.png" width="190" alt="Place preview with its summary"> | <img src="docs/portada/03-tiempo.png" width="190" alt="7-day forecast and air quality"> | <img src="docs/portada/04-ciudades.png" width="190" alt="City search with flags"> |
+
+*Screenshots from the iPhone 18 Pro simulator (iOS 27.2) with Expo Go.*
+
 Assignment 2 of *Multimedia and Mobile Device Programming*. A React Native app
 built with Expo SDK 58 and JavaScript to save places and cities, with a retro look:
 pixel fonts, pixel-art icons and photos run through an 8-bit filter.
@@ -137,3 +145,4 @@ confirmed on a physical iPhone.
 ## Evidence
 
 - [Screenshots of screens and tests](docs/entrega/capturas/).
+- [Cover and retro design screenshots](docs/portada/); `portada.html` generates the cover.
