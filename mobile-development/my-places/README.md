@@ -57,24 +57,26 @@ Places are restored when the app opens. They can be added, deleted and saved fro
 Discover without duplicating their identifier. Cities appear in their own section with
 the current temperature. Wikipedia summaries are saved as the description.
 
-Discover lets you pick a 1, 2, 5 or 10 km radius and load more places without
-repeating the ones already shown. Each result shows its distance and has buttons to
-save it and open it in Google Maps. City search updates the results while you type
+Discover can filter by type (churches, squares, parks, museums, monuments, castles,
+universities or beaches) or search everything within a 1-100 km radius picked with a
+slider. With a type there is no fixed radius: it shows the 15 nearest, widening the
+search up to 100 km. More results can be loaded without repeating the ones already
+shown. Each result shows its distance and has buttons to save it, view its information
+without saving it (preview) and open it in Google Maps. City search updates the results while you type
 and shows each country's flag.
 
 ## APIs used
 
 All requests use `fetch` over HTTPS and need no API key:
 
-- [Wikipedia GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch) and
-  [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts): nearby
-  articles and summaries. It requests up to 200 candidates within the chosen radius and
-  classifies them in batches of 20. If the search engine replies that it is busy, the
-  request is retried twice.
+- [Wikidata Query Service](https://query.wikidata.org/) (SPARQL): nearby places with
+  a Spanish Wikipedia article, sorted by distance, of the chosen type and its direct
+  subtypes. It replaces Wikipedia GeoSearch, whose maximum radius is 10 km. Outside the
+  browser a custom `User-Agent` is sent because Wikidata rejects unidentified clients.
+- [Wikipedia TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts):
+  article summaries.
 - [Wikipedia PageImages](https://www.mediawiki.org/wiki/Extension:PageImages): main
-  photo of each place.
-- [Wikidata](https://www.mediawiki.org/wiki/Wikibase/API): article classification, to
-  keep visitable place types and their immediate subtypes.
+  photo of each place and its `pageid`.
 - [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api): city search.
 - [Open-Meteo Forecast](https://open-meteo.com/en/docs): current weather (temperature,
   feels-like, humidity, wind, sky condition) and a 7-day forecast with highs, lows,
@@ -121,7 +123,10 @@ confirmed on a physical iPhone.
 - Each installation and browser has its own local data.
 - External requests need Internet; the network type may not appear on web.
 - The Wikidata filter may omit places with a more specific classification.
-- The retro filter, weather, air quality, flags and radius search were tested on web;
+- In data-dense areas (e.g. Madrid), "All" at 100 km can take about 12 s; if Wikidata
+  does not answer within 30 s a warning is shown.
+- The retro filter, weather, air quality, flags, slider, type filters and preview were
+  tested on web;
   they still need checking on the simulator and a physical iPhone.
 - On web, the retro filter downloads CanvasKit (about 8 MB) the first time it is used.
 - Cities saved before flags were added have no country code and show no flag until

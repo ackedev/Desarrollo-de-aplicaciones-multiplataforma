@@ -57,24 +57,27 @@ Los lugares se recuperan al abrir la app. Se pueden añadir, eliminar y guardar
 desde Descubre sin repetir su identificador. Las ciudades aparecen en su apartado
 con la temperatura automática. Los resúmenes de Wikipedia se guardan como descripción.
 
-Descubre permite elegir un radio de 1, 2, 5 o 10 km y cargar más lugares sin
+Descubre permite filtrar por tipo (iglesias, plazas, parques, museos, monumentos,
+castillos, universidades o playas) o buscar de todo con un radio de 1 a 100 km
+elegido con un slider. Con un tipo no hay radio fijo: se muestran los 15 más
+cercanos, ampliando la búsqueda hasta 100 km. Se pueden cargar más resultados sin
 repetir los ya mostrados. Cada resultado indica la distancia y tiene botones para
-guardarlo y abrirlo en Google Maps. El buscador de ciudades actualiza los
+guardarlo, ver su información sin guardarlo (vista previa) y abrirlo en Google Maps. El buscador de ciudades actualiza los
 resultados mientras se escribe y muestra la bandera de cada país.
 
 ## APIs utilizadas
 
 Todas las consultas se realizan con `fetch` mediante HTTPS y no requieren clave:
 
-- [Wikipedia GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch) y
-  [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts): artículos
-  cercanos y resúmenes. Se piden hasta 200 candidatos dentro del radio elegido y se
-  clasifican en tandas de 20. Si el buscador responde que está saturado, se reintenta
-  dos veces.
+- [Wikidata Query Service](https://query.wikidata.org/) (SPARQL): lugares cercanos
+  con artículo en la Wikipedia en español, ordenados por distancia, del tipo elegido
+  y de sus subtipos directos. Sustituye a Wikipedia GeoSearch, cuyo radio máximo es
+  de 10 km. Fuera del navegador se envía un `User-Agent` propio porque Wikidata
+  rechaza los clientes sin identificar.
+- [Wikipedia TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts):
+  resúmenes de los artículos.
 - [Wikipedia PageImages](https://www.mediawiki.org/wiki/Extension:PageImages): foto
-  principal de cada lugar.
-- [Wikidata](https://www.mediawiki.org/wiki/Wikibase/API): clasificación de artículos
-  para conservar tipos de lugares visitables y sus subtipos inmediatos.
+  principal de cada lugar y su `pageid`.
 - [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api): búsqueda de ciudades.
 - [Open-Meteo Forecast](https://open-meteo.com/en/docs): tiempo actual (temperatura,
   sensación térmica, humedad, viento, estado del cielo) y previsión de 7 días con
@@ -122,8 +125,10 @@ confirmado en iPhone físico el funcionamiento de la ubicación y la persistenci
 - Cada instalación y navegador tiene sus propios datos locales.
 - Las consultas externas necesitan Internet; el tipo de red puede no aparecer en web.
 - El filtro de Wikidata puede omitir lugares con una clasificación más específica.
-- El filtro retro, el tiempo, la calidad del aire, las banderas y la búsqueda por radio
-  se han probado en web; falta comprobarlos en el simulador y en un iPhone físico.
+- En zonas con muchos datos (p. ej. Madrid), "Todo" a 100 km puede tardar unos 12 s;
+  si Wikidata no responde en 30 s se muestra un aviso.
+- El filtro retro, el tiempo, la calidad del aire, las banderas, el slider, los filtros
+  por tipo y la vista previa se han probado en web; falta comprobarlos en el simulador y en un iPhone físico.
 - En web, el filtro retro descarga CanvasKit (unos 8 MB) la primera vez que se usa.
 - Las ciudades guardadas antes de añadir las banderas no tienen código de país y se
   muestran sin bandera hasta volver a guardarlas.

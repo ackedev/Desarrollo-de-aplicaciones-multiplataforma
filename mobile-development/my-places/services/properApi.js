@@ -1,4 +1,5 @@
-const tipusVisitables = {
+// Tipos de Wikidata que consideramos "lugares visitables" (búsqueda "Todo").
+export const tipusVisitables = {
     Q570116: 'atracción turística',
     Q33506: 'museo',
     Q4989906: 'monumento',
@@ -19,97 +20,42 @@ const tipusVisitables = {
 };
 
 // 429 = demasiadas peticiones seguidas: Wikimedia limita el ritmo de cada cliente.
-function errorHttp(servei, resposta) {
+export function errorHttp(servei, resposta) {
     if (resposta.status === 429) {
         return new Error(`${servei} está recibiendo demasiadas peticiones. Espera unos segundos y vuelve a intentarlo.`);
     }
     return new Error(`${servei} devolvió HTTP ${resposta.status}`);
 }
 
-function idsPropietat(entitat, propietat) {
-    const afirmacions = entitat?.claims?.[propietat] ?? [];
-    if (!Array.isArray(afirmacions)) throw new Error('Wikidata devolvió un formato inesperado.');
-    return afirmacions.map((afirmacio) => afirmacio.mainsnak?.datavalue?.value?.id)
-        .filter((id) => typeof id === 'string' && /^Q\d+$/.test(id));
-}
+// Convierte títulos de artículos en { títol: { pageid, foto } }. Wikidata nos da
+// el título; la app necesita el pageid (para el id del favorito y el resumen).
+export async function completarAmbWikipedia(titols, mida = 330) {
+    if (titols.length === 0) return {};
 
-async function consultarEntitats(ids) {
-    const entitats = {};
-    for (let i = 0; i < ids.length; i += 50) {
-        const resposta = await fetch(
-            `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(ids.slice(i, i + 50).join('|'))}&props=claims&format=json&origin=*`
-        );
-        if (!resposta.ok) throw errorHttp('Wikidata', resposta);
-        const dades = await resposta.json();
-        if (!dades?.entities || typeof dades.entities !== 'object' || Array.isArray(dades.entities)) {
-            throw new Error('Wikidata devolvió un formato inesperado.');
-        }
-        Object.assign(entitats, dades.entities);
-    }
-    return entitats;
-}
-
-// 1) Candidatos: artículos con coordenadas dentro del radio, ordenados por distancia.
-//    Wikipedia permite un radio máximo de 10 km.
-export async function cercarCandidats(latitude, longitude, radi = 2000, limit = 30, espera = 1200) {
-    const radiValid = Math.min(Math.max(Math.round(radi), 10), 10000);
-    const url = `https://es.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${encodeURIComponent(`${latitude}|${longitude}`)}&gsradius=${radiValid}&gslimit=${limit}&format=json&origin=*`;
-
-    // El buscador de Wikipedia a veces responde "too busy" de forma puntual:
-    // lo reintentamos hasta 2 veces antes de mostrar el error.
-    let dades;
-    for (let intent = 0; intent < 3; intent++) {
-        const resposta = await fetch(url);
-        if (!resposta.ok) throw errorHttp('Wikipedia', resposta);
-        dades = await resposta.json();
-        if (!String(dades?.error?.code ?? '').includes('too-busy')) break;
-        if (intent < 2) await new Promise((resolve) => setTimeout(resolve, espera));
-    }
-
-    // Si después de los reintentos sigue saturado, lo explicamos en castellano.
-    if (String(dades?.error?.code ?? '').includes('too-busy')) throw new Error('Wikipedia no puede buscar ahora mismo. Espera unos segundos y vuelve a intentarlo.');
-    const llocs = dades?.query?.geosearch;
-
-    if (!Array.isArray(llocs) || llocs.some((lloc) =>
-        !Number.isInteger(lloc?.pageid) || typeof lloc.title !== 'string' ||
-        !Number.isFinite(lloc.lat) || !Number.isFinite(lloc.lon)
-    )) {
-        throw new Error('Wikipedia devolvió un formato inesperado.');
-    }
-
-    return llocs;
-}
-
-// 2) Filtro: solo nos quedamos con los que Wikidata clasifica como visitables.
-//    Recibe como mucho 50 candidatos (límite de pageids de la API).
-export async function filtrarVisitables(llocs) {
-    if (llocs.length === 0) return [];
-
-    const propietats = await fetch(
-        `https://es.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&pageids=${encodeURIComponent(llocs.map((lloc) => lloc.pageid).join('|'))}&format=json&formatversion=2&origin=*`
+    const resposta = await fetch(
+        `https://es.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=${mida}&pilimit=50&redirects=1&titles=${encodeURIComponent(titols.join('|'))}&format=json&formatversion=2&origin=*`
     );
-    if (!propietats.ok) throw errorHttp('Wikipedia', propietats);
-    const pagines = (await propietats.json())?.query?.pages;
-    if (!Array.isArray(pagines)) throw new Error('Wikipedia devolvió un formato inesperado.');
+    if (!resposta.ok) throw errorHttp('Wikipedia', resposta);
 
-    const idsPerPagina = new Map(pagines.map((pagina) => [pagina.pageid, pagina.pageprops?.wikibase_item]));
-    const ids = [...new Set([...idsPerPagina.values()].filter((id) => typeof id === 'string' && /^Q\d+$/.test(id)))];
-    const entitats = await consultarEntitats(ids);
-    const tipus = [...new Set(Object.values(entitats).flatMap((entitat) => idsPropietat(entitat, 'P31')))];
-    const classes = await consultarEntitats(tipus.filter((id) => !tipusVisitables[id]));
+    const consulta = (await resposta.json())?.query;
+    if (!Array.isArray(consulta?.pages)) throw new Error('Wikipedia devolvió un formato inesperado.');
 
-    // shortcut: solo tipos y subtipos inmediatos; ampliar si faltan categorías de lugares.
-    return llocs.filter((lloc) => {
-        const entitat = entitats[idsPerPagina.get(lloc.pageid)];
-        return idsPropietat(entitat, 'P31').some((tipus) =>
-            tipusVisitables[tipus] || idsPropietat(classes[tipus], 'P279').some((pare) => tipusVisitables[pare])
-        );
-    });
-}
+    // La API puede cambiar el título (normalizar mayúsculas o seguir redirecciones):
+    // guardamos de qué título original viene cada página.
+    const origen = new Map(titols.map((titol) => [titol, titol]));
+    for (const canvi of [...(consulta.normalized ?? []), ...(consulta.redirects ?? [])]) {
+        for (const [original, actual] of origen) {
+            if (actual === canvi.from) origen.set(original, canvi.to);
+        }
+    }
 
-export async function cercarLlocsPropers(latitude, longitude, radi = 2000) {
-    const llocs = await cercarCandidats(latitude, longitude, radi, 30);
-    return (await filtrarVisitables(llocs)).slice(0, 10);
+    const perTitol = new Map(consulta.pages
+        .filter((pagina) => Number.isInteger(pagina?.pageid) && !pagina.missing)
+        .map((pagina) => [pagina.title, { pageid: pagina.pageid, foto: pagina.thumbnail?.source ?? null }]));
+
+    return Object.fromEntries(titols
+        .filter((titol) => perTitol.has(origen.get(titol)))
+        .map((titol) => [titol, perTitol.get(origen.get(titol))]));
 }
 
 // Foto principal de cada artículo (miniatura). Devuelve { pageid: url }.

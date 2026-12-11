@@ -1,14 +1,15 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import { Link, useRouter } from 'expo-router';
-import { cercarCandidats, consultarFotos, filtrarVisitables } from '../services/properApi';
+import { CATEGORIES, cercarLlocs } from '../services/descobrirApi';
 import { obrirGoogleMaps } from '../services/mapes';
 import { PlacesContext } from '../context/PlacesContext';
 import { colors, fonts, hardShadow, nativeDriver } from '../constants/colors';
 import Screen from '../components/Screen';
 import FadeIn from '../components/FadeIn';
 import RetroButton from '../components/RetroButton';
+import RetroSlider from '../components/RetroSlider';
 import SaveButton from '../components/SaveButton';
 import PixelIcon from '../components/PixelIcon';
 import RetroImage from '../components/RetroImage';
@@ -45,55 +46,50 @@ function distancia(metres) {
     return metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(1)} km`;
 }
 
-const RADIS_KM = [1, 2, 5, 10];
-const LOT = 20; // candidatos que clasificamos con Wikidata en cada petición
-const MINIM_PER_TANDA = 5; // seguimos clasificando hasta tener al menos 5 nuevos
-
 export default function Descobreix() {
     const [missatge, setMissatge] = useState('');
     const [mostrarAjustos, setMostrarAjustos] = useState(false);
     const [ubicacio, setUbicacio] = useState(null);
+    const [categoria, setCategoria] = useState(CATEGORIES[0]);
     const [radi, setRadi] = useState(2);
-    const [candidats, setCandidats] = useState([]);
-    const [cursor, setCursor] = useState(0);
+    // Radio que se usó de verdad (con un tipo puede haberse ampliado) y página actual.
+    const [radiConsulta, setRadiConsulta] = useState(null);
+    const [hiHaMes, setHiHaMes] = useState(false);
     const [llocsPropers, setLlocsPropers] = useState([]);
     const [carregant, setCarregant] = useState(false);
     const [carregantMes, setCarregantMes] = useState(false);
     const { llocs, setLlocs, senseConnexio } = useContext(PlacesContext);
     const router = useRouter();
-    const queden = candidats.length - cursor;
+    const esTot = categoria.id === 'tot';
 
-    // Recorre la lista de candidatos desde `inici` hasta encontrar unos cuantos
-    // lugares visitables. Devuelve los nuevos y dónde hay que seguir la próxima vez.
-    async function carregarTanda(llista, inici) {
-        let i = inici;
-        const nous = [];
-        while (i < llista.length && nous.length < MINIM_PER_TANDA) {
-            const lot = llista.slice(i, i + LOT);
-            i += lot.length;
-            nous.push(...await filtrarVisitables(lot));
-        }
-        try {
-            const fotos = await consultarFotos(nous.map((lloc) => lloc.pageid));
-            return { nous: nous.map((lloc) => ({ ...lloc, foto: fotos[lloc.pageid] ?? null })), seguent: i };
-        } catch {
-            return { nous, seguent: i }; // sin fotos no pasa nada: seguimos
-        }
+    async function cercar(coords, cat, radiKm) {
+        setLlocsPropers([]);
+        setHiHaMes(false);
+        setMissatge(cat.id === 'tot'
+            ? `Buscando lugares a menos de ${radiKm} km…`
+            : `Buscando ${cat.nom.toLowerCase()} cerca de ti…`);
+        const resultat = await cercarLlocs({ ...coords, categoria: cat, radiKm });
+        setLlocsPropers(resultat.llocs);
+        setRadiConsulta(resultat.radiKm);
+        setHiHaMes(resultat.hiHaMes);
+        const darrer = resultat.llocs.at(-1);
+        setMissatge(resultat.llocs.length === 0
+            ? (cat.id === 'tot'
+                ? `No se encontraron lugares a menos de ${radiKm} km. Prueba un radio mayor.`
+                : `No hay ${cat.nom.toLowerCase()} a menos de ${resultat.radiKm} km.`)
+            : `${resultat.llocs.length} resultados · el más lejano a ${distancia(darrer.dist)}`);
     }
 
-    async function cercar(coords, radiKm) {
-        setLlocsPropers([]);
-        setCandidats([]);
-        setCursor(0);
-        setMissatge(`Buscando lugares a menos de ${radiKm} km…`);
-        const llista = await cercarCandidats(coords.latitude, coords.longitude, radiKm * 1000, 200);
-        const { nous, seguent } = await carregarTanda(llista, 0);
-        setCandidats(llista);
-        setCursor(seguent);
-        setLlocsPropers(nous);
-        setMissatge(nous.length === 0
-            ? `No se encontraron lugares visitables a menos de ${radiKm} km. Prueba un radio mayor.`
-            : `${nous.length} lugares encontrados`);
+    // Envuelve una búsqueda con el estado de carga y los errores.
+    async function ambCarrega(feina) {
+        setCarregant(true);
+        try {
+            await feina();
+        } catch (error) {
+            setMissatge(error.message);
+        } finally {
+            setCarregant(false);
+        }
     }
 
     async function obtenirUbicacio() {
@@ -102,13 +98,12 @@ export default function Descobreix() {
             setMissatge('Sin conexión. Puedes seguir usando tus lugares guardados.');
             return;
         }
-        setCarregant(true);
         setMostrarAjustos(false);
         setLlocsPropers([]);
         setUbicacio(null);
         setMissatge('Consultando ubicación…');
 
-        try {
+        await ambCarrega(async () => {
             const permis = await Location.requestForegroundPermissionsAsync();
 
             if (permis.status !== 'granted') {
@@ -136,43 +131,35 @@ export default function Descobreix() {
                 return;
             }
 
-            setUbicacio(pos.coords);
-            await cercar(pos.coords, radi);
-        } catch (error) {
-            setMissatge(error.message);
-        } finally {
-            setCarregant(false);
-        }
+            const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+            setUbicacio(coords);
+            await cercar(coords, categoria, radi);
+        });
     }
 
-    // Cambiar el radio vuelve a buscar con la misma ubicación (sin volver a pedir el GPS).
-    async function canviarRadi(km) {
-        if (km === radi || carregant) return;
-        setRadi(km);
-        if (!ubicacio || senseConnexio) return;
-        setCarregant(true);
-        try {
-            await cercar(ubicacio, km);
-        } catch (error) {
-            setMissatge(error.message);
-        } finally {
-            setCarregant(false);
-        }
+    // Cambiar filtro o radio vuelve a buscar con la misma ubicación (sin pedir otra vez el GPS).
+    function canviarCategoria(cat) {
+        if (cat.id === categoria.id || carregant) return;
+        setCategoria(cat);
+        if (ubicacio && !senseConnexio) ambCarrega(() => cercar(ubicacio, cat, radi));
+    }
+
+    function soltarRadi(km) {
+        if (ubicacio && !senseConnexio && !carregant) ambCarrega(() => cercar(ubicacio, categoria, km));
     }
 
     async function carregarMes() {
-        if (carregantMes || queden <= 0) return;
+        if (carregantMes || !hiHaMes || !ubicacio) return;
         setCarregantMes(true);
         try {
-            const { nous, seguent } = await carregarTanda(candidats, cursor);
-            setCursor(seguent);
+            const resultat = await cercarLlocs({ ...ubicacio, categoria, radiKm: radiConsulta, offset: llocsPropers.length });
+            setRadiConsulta(resultat.radiKm);
+            setHiHaMes(resultat.hiHaMes);
             setLlocsPropers((actuals) => [
                 ...actuals,
-                ...nous.filter((nou) => !actuals.some((actual) => actual.pageid === nou.pageid)),
+                ...resultat.llocs.filter((nou) => !actuals.some((actual) => actual.pageid === nou.pageid)),
             ]);
-            setMissatge(nous.length === 0
-                ? `No hay más lugares a menos de ${radi} km. Prueba un radio mayor.`
-                : `+${nous.length} lugares nuevos`);
+            setMissatge(resultat.llocs.length === 0 ? 'No hay más resultados.' : `+${resultat.llocs.length} lugares nuevos`);
         } catch (error) {
             setMissatge(error.message);
         } finally {
@@ -196,6 +183,20 @@ export default function Descobreix() {
         }
     }
 
+    // Abre el detalle SIN guardar: le pasamos los datos por parámetros de la ruta.
+    function veureInfo(lloc) {
+        router.push({
+            pathname: '/detall/[id]',
+            params: {
+                id: `wiki-es-${lloc.pageid}`,
+                nom: lloc.title,
+                lat: String(lloc.lat),
+                lon: String(lloc.lon),
+                ...(lloc.foto ? { foto: lloc.foto } : {}),
+            },
+        });
+    }
+
     function guardarFavorit(lloc) {
         const favorit = {
             id: `wiki-es-${lloc.pageid}`,
@@ -216,24 +217,41 @@ export default function Descobreix() {
     return (
         <Screen title="Descubre" subtitle="Monumentos, museos, parques y otros lugares cercanos.">
             <FadeIn delay={40}>
-                <Text style={styles.etiqueta}>RADIO DE BÚSQUEDA</Text>
-                <View style={styles.radis}>
-                    {RADIS_KM.map((km) => (
-                        <RetroButton
-                            key={km}
-                            small
-                            style={{ flex: 1 }}
-                            title={`${km}km`}
-                            color={km === radi ? colors.mustard : colors.card}
-                            accessibilityLabel={`Radio de ${km} kilómetros${km === radi ? ', seleccionado' : ''}`}
-                            disabled={carregant}
-                            onPress={() => canviarRadi(km)}
-                        />
-                    ))}
-                </View>
+                <Text style={styles.etiqueta}>¿QUÉ BUSCAS?</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
+                    {CATEGORIES.map((cat) => {
+                        const activa = cat.id === categoria.id;
+                        return (
+                            <Pressable
+                                key={cat.id}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: activa, disabled: carregant }}
+                                disabled={carregant}
+                                onPress={() => canviarCategoria(cat)}
+                                style={[styles.categoria, activa && styles.categoriaActiva]}
+                            >
+                                <PixelIcon name={cat.icona} size={14} color={activa ? colors.ink : colors.muted} />
+                                <Text style={[styles.categoriaText, activa && { color: colors.ink }]}>{cat.nom.toUpperCase()}</Text>
+                            </Pressable>
+                        );
+                    })}
+                </ScrollView>
             </FadeIn>
 
-            <FadeIn delay={90}>
+            <FadeIn delay={80}>
+                {esTot ? (
+                    <RetroSlider valor={radi} onChange={setRadi} onSoltar={soltarRadi} disabled={carregant} />
+                ) : (
+                    <View style={styles.avis}>
+                        <PixelIcon name="info" size={14} />
+                        <Text style={styles.avisText}>
+                            {categoria.nom}: sin radio fijo, se muestran los más cercanos (hasta 100 km).
+                        </Text>
+                    </View>
+                )}
+            </FadeIn>
+
+            <FadeIn delay={120}>
                 <RetroButton
                     title={carregant ? 'Buscando…' : 'Buscar cerca de mí'}
                     icon="compass"
@@ -258,32 +276,43 @@ export default function Descobreix() {
                 const dist = distancia(lloc.dist);
 
                 return (
-                    <FadeIn key={lloc.pageid} delay={(i % MINIM_PER_TANDA) * 70}>
+                    <FadeIn key={lloc.pageid} delay={(i % 15) * 60}>
                         <View style={[styles.card, guardat && styles.cardGuardada]}>
-                            {lloc.foto ? (
-                                <View style={styles.foto}>
-                                    <RetroImage uri={lloc.foto} height={140} pixel={4} />
-                                </View>
-                            ) : null}
-                            <View style={styles.cap}>
-                                <Text style={styles.titol}>{lloc.title}</Text>
-                                {dist ? (
-                                    <View style={styles.dist}>
-                                        <PixelIcon name="pin" size={10} />
-                                        <Text style={styles.distText}>{dist}</Text>
+                            <Pressable accessibilityRole="link" accessibilityLabel={`Ver información de ${lloc.title}`} onPress={() => veureInfo(lloc)} style={{ gap: 14 }}>
+                                {lloc.foto ? (
+                                    <View style={styles.foto}>
+                                        <RetroImage uri={lloc.foto} height={140} pixel={4} />
                                     </View>
                                 ) : null}
-                            </View>
+                                <View style={styles.cap}>
+                                    <Text style={styles.titol}>{lloc.title}</Text>
+                                    {dist ? (
+                                        <View style={styles.dist}>
+                                            <PixelIcon name="pin" size={10} />
+                                            <Text style={styles.distText}>{dist}</Text>
+                                        </View>
+                                    ) : null}
+                                </View>
+                            </Pressable>
                             <View style={styles.botons}>
                                 <SaveButton
                                     style={{ flex: 1 }}
                                     guardat={guardat}
+                                    textGuardat="Guardado"
                                     onSave={() => guardarFavorit(lloc)}
                                     onOpen={() => router.push({ pathname: '/detall/[id]', params: { id } })}
                                 />
                                 <RetroButton
                                     small
-                                    title="Maps"
+                                    title="Info"
+                                    icon="info"
+                                    color={colors.sky}
+                                    accessibilityLabel={`Ver información de ${lloc.title}`}
+                                    onPress={() => veureInfo(lloc)}
+                                />
+                                <RetroButton
+                                    small
+                                    title=""
                                     icon="map"
                                     color={colors.card}
                                     accessibilityLabel={`Abrir ${lloc.title} en Google Maps`}
@@ -295,7 +324,7 @@ export default function Descobreix() {
                 );
             })}
 
-            {!carregant && llocsPropers.length > 0 && queden > 0 ? (
+            {!carregant && llocsPropers.length > 0 && hiHaMes ? (
                 <FadeIn>
                     <RetroButton
                         title={carregantMes ? 'Buscando…' : 'Cargar más lugares'}
@@ -310,8 +339,8 @@ export default function Descobreix() {
             {carregantMes ? <Radar /> : null}
 
             <View style={{ gap: 6 }}>
-                <Link href="https://es.wikipedia.org/wiki/Wikipedia:Portada" style={styles.font}>Fuente: Wikipedia en español</Link>
-                <Link href="https://www.wikidata.org/wiki/Wikidata:Main_Page" style={styles.font}>Clasificación de lugares: Wikidata</Link>
+                <Link href="https://query.wikidata.org/" style={styles.font}>Búsqueda: Wikidata Query Service</Link>
+                <Link href="https://es.wikipedia.org/wiki/Wikipedia:Portada" style={styles.font}>Artículos y fotos: Wikipedia en español</Link>
             </View>
         </Screen>
     );
@@ -319,7 +348,18 @@ export default function Descobreix() {
 
 const styles = StyleSheet.create({
     etiqueta: { fontFamily: fonts.pixel, fontSize: 10, color: colors.muted, marginBottom: 8 },
-    radis: { flexDirection: 'row', gap: 6 },
+    categories: { gap: 8, paddingRight: 8, paddingBottom: 4 },
+    categoria: {
+        flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 8,
+        backgroundColor: colors.card, borderWidth: 2, borderColor: colors.ink, borderRadius: 4,
+    },
+    categoriaActiva: { backgroundColor: colors.mustard, ...hardShadow(3) },
+    categoriaText: { fontFamily: fonts.pixel, fontSize: 10, color: colors.muted },
+    avis: {
+        flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10,
+        borderWidth: 2, borderStyle: 'dashed', borderColor: colors.ink, borderRadius: 4,
+    },
+    avisText: { flex: 1, fontFamily: fonts.mono, fontSize: 20, color: colors.ink },
     foto: {
         marginHorizontal: -16, marginTop: -16, overflow: 'hidden',
         borderBottomWidth: 3, borderColor: colors.ink, borderTopLeftRadius: 5, borderTopRightRadius: 5,
@@ -344,6 +384,6 @@ const styles = StyleSheet.create({
         borderWidth: 2, borderColor: colors.ink, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3,
     },
     distText: { fontFamily: fonts.pixel, fontSize: 10, color: colors.ink },
-    botons: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+    botons: { flexDirection: 'row', gap: 8, alignItems: 'center' },
     font: { fontFamily: fonts.mono, fontSize: 18, color: colors.muted, textDecorationLine: 'underline' },
 });

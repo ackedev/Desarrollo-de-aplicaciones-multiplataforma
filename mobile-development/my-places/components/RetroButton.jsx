@@ -43,9 +43,11 @@ export default function RetroButton({
         ]}
       >
         {icon ? <PixelIcon name={icon} size={small ? 12 : 16} color={disabled ? colors.muted : textColor} /> : null}
-        <Text style={[styles.label, small && styles.smallLabel, { color: disabled ? colors.muted : textColor }]}>
-          {title.toUpperCase()}
-        </Text>
+        {title ? (
+          <Text style={[styles.label, small && styles.smallLabel, { color: disabled ? colors.muted : textColor }]}>
+            {title.toUpperCase()}
+          </Text>
+        ) : null}
       </Animated.View>
     </Pressable>
   );
