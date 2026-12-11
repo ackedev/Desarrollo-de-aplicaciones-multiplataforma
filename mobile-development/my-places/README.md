@@ -3,7 +3,8 @@
 🌐 English · [Español](README.es.md)
 
 Assignment 2 of *Multimedia and Mobile Device Programming*. A React Native app
-built with Expo SDK 58 and JavaScript to save places and cities.
+built with Expo SDK 58 and JavaScript to save places and cities, with a retro look:
+pixel fonts, pixel-art icons and photos run through an 8-bit filter.
 
 ## Install and run
 
@@ -16,6 +17,10 @@ From the project folder:
 pnpm install
 pnpm run web
 ```
+
+`pnpm install` runs `setup-skia-web` at the end, which copies `canvaskit.wasm` into
+`public/`. The web version needs it to draw the retro filter. It is not committed: if
+it is missing, run `pnpm install` again.
 
 To open the simulator:
 
@@ -35,9 +40,15 @@ Expo suggests.
 - `app/descobreix.jsx`: Discover, location and nearby place search.
 - `app/mis-ciudades.jsx` and `app/ciutats.jsx`: saved cities and city search.
 - `app/afegir.jsx`: add form with name validation.
-- `app/detall/[id].jsx`: detail, Wikipedia summary and delete.
-- `app/_layout.jsx`: navigation and shared elements.
-- `components/`: reusable cards, bottom navigation and connection status.
+- `app/detall/[id].jsx`: detail with photo, weather, air quality, Wikipedia summary,
+  Google Maps link and delete.
+- `app/_layout.jsx`: navigation, fonts and shared elements.
+- `components/`: cards, floating bottom bar, connection status, retro buttons and
+  icons, weather panel (`WeatherPanel`) and flags (`Bandera`).
+- `components/RetroImage.jsx` and `ImatgeSkia.jsx`: retro filter built with a Skia
+  shader (pixelation, Bayer dithering and the app palette). On web, Skia is loaded
+  the first time it is needed (`carregarSkia.web.js`).
+- `constants/colors.js`: palette, fonts and animation settings.
 - `context/PlacesContext.jsx`: shared place list and network state via NetInfo.
 - `storage/placesStorage.js`: reading and writing with AsyncStorage.
 - `services/`: API requests.
@@ -46,17 +57,33 @@ Places are restored when the app opens. They can be added, deleted and saved fro
 Discover without duplicating their identifier. Cities appear in their own section with
 the current temperature. Wikipedia summaries are saved as the description.
 
+Discover lets you pick a 1, 2, 5 or 10 km radius and load more places without
+repeating the ones already shown. Each result shows its distance and has buttons to
+save it and open it in Google Maps. City search updates the results while you type
+and shows each country's flag.
+
 ## APIs used
 
 All requests use `fetch` over HTTPS and need no API key:
 
 - [Wikipedia GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch) and
   [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts): nearby
-  articles and summaries. It looks up 30 candidates within 2 km and shows up to 10 places.
+  articles and summaries. It requests up to 200 candidates within the chosen radius and
+  classifies them in batches of 20. If the search engine replies that it is busy, the
+  request is retried twice.
+- [Wikipedia PageImages](https://www.mediawiki.org/wiki/Extension:PageImages): main
+  photo of each place.
 - [Wikidata](https://www.mediawiki.org/wiki/Wikibase/API): article classification, to
   keep visitable place types and their immediate subtypes.
 - [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api): city search.
-- [Open-Meteo Forecast](https://open-meteo.com/en/docs): current temperature.
+- [Open-Meteo Forecast](https://open-meteo.com/en/docs): current weather (temperature,
+  feels-like, humidity, wind, sky condition) and a 7-day forecast with highs, lows,
+  chance of rain, UV index, sunrise and sunset.
+- [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api): European
+  air quality index (EAQI), PM2.5, PM10, ozone and NO2.
+- [Flagpedia / flagcdn](https://flagpedia.net/download/api): flag image from the
+  country code returned by Open-Meteo Geocoding. REST Countries was dropped because its
+  free versions are retired and v5 requires an API key.
 
 Screens show loading, error and empty-result states. The data source is credited, and
 the Wikipedia detail links to the article and its licence.
@@ -94,6 +121,12 @@ confirmed on a physical iPhone.
 - Each installation and browser has its own local data.
 - External requests need Internet; the network type may not appear on web.
 - The Wikidata filter may omit places with a more specific classification.
+- The retro filter, weather, air quality, flags and radius search were tested on web;
+  they still need checking on the simulator and a physical iPhone.
+- On web, the retro filter downloads CanvasKit (about 8 MB) the first time it is used.
+- Cities saved before flags were added have no country code and show no flag until
+  they are saved again.
+- Wikimedia rate-limits very frequent requests (HTTP 429); the app shows a warning.
 - Location is a one-off reading, with no background tracking.
 
 ## Evidence

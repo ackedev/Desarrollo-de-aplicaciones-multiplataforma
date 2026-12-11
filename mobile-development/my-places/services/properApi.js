@@ -18,6 +18,14 @@ const tipusVisitables = {
     Q839954: 'yacimiento arqueológico',
 };
 
+// 429 = demasiadas peticiones seguidas: Wikimedia limita el ritmo de cada cliente.
+function errorHttp(servei, resposta) {
+    if (resposta.status === 429) {
+        return new Error(`${servei} está recibiendo demasiadas peticiones. Espera unos segundos y vuelve a intentarlo.`);
+    }
+    return new Error(`${servei} devolvió HTTP ${resposta.status}`);
+}
+
 function idsPropietat(entitat, propietat) {
     const afirmacions = entitat?.claims?.[propietat] ?? [];
     if (!Array.isArray(afirmacions)) throw new Error('Wikidata devolvió un formato inesperado.');
@@ -31,7 +39,7 @@ async function consultarEntitats(ids) {
         const resposta = await fetch(
             `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(ids.slice(i, i + 50).join('|'))}&props=claims&format=json&origin=*`
         );
-        if (!resposta.ok) throw new Error(`Wikidata devolvió HTTP ${resposta.status}`);
+        if (!resposta.ok) throw errorHttp('Wikidata', resposta);
         const dades = await resposta.json();
         if (!dades?.entities || typeof dades.entities !== 'object' || Array.isArray(dades.entities)) {
             throw new Error('Wikidata devolvió un formato inesperado.');
@@ -41,16 +49,25 @@ async function consultarEntitats(ids) {
     return entitats;
 }
 
-export async function cercarLlocsPropers(latitude, longitude) {
-    const resposta = await fetch(
-        `https://es.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${encodeURIComponent(`${latitude}|${longitude}`)}&gsradius=2000&gslimit=30&format=json&origin=*`
-    );
+// 1) Candidatos: artículos con coordenadas dentro del radio, ordenados por distancia.
+//    Wikipedia permite un radio máximo de 10 km.
+export async function cercarCandidats(latitude, longitude, radi = 2000, limit = 30, espera = 1200) {
+    const radiValid = Math.min(Math.max(Math.round(radi), 10), 10000);
+    const url = `https://es.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${encodeURIComponent(`${latitude}|${longitude}`)}&gsradius=${radiValid}&gslimit=${limit}&format=json&origin=*`;
 
-    if (!resposta.ok) {
-        throw new Error(`Wikipedia devolvió HTTP ${resposta.status}`);
+    // El buscador de Wikipedia a veces responde "too busy" de forma puntual:
+    // lo reintentamos hasta 2 veces antes de mostrar el error.
+    let dades;
+    for (let intent = 0; intent < 3; intent++) {
+        const resposta = await fetch(url);
+        if (!resposta.ok) throw errorHttp('Wikipedia', resposta);
+        dades = await resposta.json();
+        if (!String(dades?.error?.code ?? '').includes('too-busy')) break;
+        if (intent < 2) await new Promise((resolve) => setTimeout(resolve, espera));
     }
 
-    const dades = await resposta.json();
+    // Si después de los reintentos sigue saturado, lo explicamos en castellano.
+    if (String(dades?.error?.code ?? '').includes('too-busy')) throw new Error('Wikipedia no puede buscar ahora mismo. Espera unos segundos y vuelve a intentarlo.');
     const llocs = dades?.query?.geosearch;
 
     if (!Array.isArray(llocs) || llocs.some((lloc) =>
@@ -60,12 +77,18 @@ export async function cercarLlocsPropers(latitude, longitude) {
         throw new Error('Wikipedia devolvió un formato inesperado.');
     }
 
+    return llocs;
+}
+
+// 2) Filtro: solo nos quedamos con los que Wikidata clasifica como visitables.
+//    Recibe como mucho 50 candidatos (límite de pageids de la API).
+export async function filtrarVisitables(llocs) {
     if (llocs.length === 0) return [];
 
     const propietats = await fetch(
         `https://es.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&pageids=${encodeURIComponent(llocs.map((lloc) => lloc.pageid).join('|'))}&format=json&formatversion=2&origin=*`
     );
-    if (!propietats.ok) throw new Error(`Wikipedia devolvió HTTP ${propietats.status}`);
+    if (!propietats.ok) throw errorHttp('Wikipedia', propietats);
     const pagines = (await propietats.json())?.query?.pages;
     if (!Array.isArray(pagines)) throw new Error('Wikipedia devolvió un formato inesperado.');
 
@@ -81,7 +104,31 @@ export async function cercarLlocsPropers(latitude, longitude) {
         return idsPropietat(entitat, 'P31').some((tipus) =>
             tipusVisitables[tipus] || idsPropietat(classes[tipus], 'P279').some((pare) => tipusVisitables[pare])
         );
-    }).slice(0, 10);
+    });
+}
+
+export async function cercarLlocsPropers(latitude, longitude, radi = 2000) {
+    const llocs = await cercarCandidats(latitude, longitude, radi, 30);
+    return (await filtrarVisitables(llocs)).slice(0, 10);
+}
+
+// Foto principal de cada artículo (miniatura). Devuelve { pageid: url }.
+// Los artículos sin foto simplemente no aparecen en el resultado.
+export async function consultarFotos(pageids, mida = 330) {
+    const ids = pageids.filter((id) => Number.isInteger(id) && id > 0);
+    if (ids.length === 0) return {};
+
+    const resposta = await fetch(
+        `https://es.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=${mida}&pilimit=50&pageids=${encodeURIComponent(ids.join('|'))}&format=json&formatversion=2&origin=*`
+    );
+    if (!resposta.ok) throw errorHttp('Wikipedia', resposta);
+
+    const pagines = (await resposta.json())?.query?.pages;
+    if (!Array.isArray(pagines)) throw new Error('Wikipedia devolvió un formato inesperado.');
+
+    return Object.fromEntries(pagines
+        .filter((pagina) => typeof pagina?.thumbnail?.source === 'string')
+        .map((pagina) => [pagina.pageid, pagina.thumbnail.source]));
 }
 
 export async function consultarResumWikipedia(pageid) {
@@ -94,7 +141,7 @@ export async function consultarResumWikipedia(pageid) {
     );
 
     if (!resposta.ok) {
-        throw new Error(`Wikipedia devolvió HTTP ${resposta.status}`);
+        throw errorHttp('Wikipedia', resposta);
     }
 
     const dades = await resposta.json();

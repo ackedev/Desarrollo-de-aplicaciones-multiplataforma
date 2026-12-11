@@ -3,7 +3,9 @@
 🌐 [English](README.md) · Español
 
 Práctica 2 de Programación multimedia y dispositivos móviles. Aplicación con
-React Native, Expo SDK 58 y JavaScript para guardar lugares y ciudades.
+React Native, Expo SDK 58 y JavaScript para guardar lugares y ciudades, con una
+interfaz de estética retro: fuentes pixel, iconos en pixel art y fotos pasadas por
+un filtro de 8 bits.
 
 ## Instalación y ejecución
 
@@ -16,6 +18,10 @@ Desde la carpeta del proyecto:
 pnpm install
 pnpm run web
 ```
+
+`pnpm install` ejecuta al final `setup-skia-web`, que copia `canvaskit.wasm` en
+`public/`. Lo necesita la versión web para dibujar el filtro retro. No se sube al
+repositorio: si falta, vuelve a ejecutar `pnpm install`.
 
 Para abrir el simulador:
 
@@ -34,9 +40,15 @@ SDK 58. Si el puerto está ocupado, utilizar el que indique Expo.
 - `app/descobreix.jsx`: Descubre, ubicación y búsqueda de lugares cercanos.
 - `app/mis-ciudades.jsx` y `app/ciutats.jsx`: ciudades guardadas y búsqueda de ciudades.
 - `app/afegir.jsx`: formulario con validación del nombre.
-- `app/detall/[id].jsx`: detalle, resumen de Wikipedia y eliminación.
-- `app/_layout.jsx`: navegación y elementos compartidos.
-- `components/`: tarjetas reutilizables, navegación inferior y estado de conexión.
+- `app/detall/[id].jsx`: detalle con foto, tiempo, calidad del aire, resumen de
+  Wikipedia, enlace a Google Maps y eliminación.
+- `app/_layout.jsx`: navegación, fuentes y elementos compartidos.
+- `components/`: tarjetas, barra inferior flotante, estado de conexión, botones e
+  iconos retro, panel del tiempo (`WeatherPanel`) y banderas (`Bandera`).
+- `components/RetroImage.jsx` e `ImatgeSkia.jsx`: filtro retro con un shader de
+  Skia (pixelado, *dithering* Bayer y paleta de la app). En web, Skia se carga la
+  primera vez que hace falta (`carregarSkia.web.js`).
+- `constants/colors.js`: paleta, fuentes y parámetros de animación.
 - `context/PlacesContext.jsx`: lista compartida y estado de red con NetInfo.
 - `storage/placesStorage.js`: lectura y escritura con AsyncStorage.
 - `services/`: consultas a las APIs.
@@ -45,17 +57,33 @@ Los lugares se recuperan al abrir la app. Se pueden añadir, eliminar y guardar
 desde Descubre sin repetir su identificador. Las ciudades aparecen en su apartado
 con la temperatura automática. Los resúmenes de Wikipedia se guardan como descripción.
 
+Descubre permite elegir un radio de 1, 2, 5 o 10 km y cargar más lugares sin
+repetir los ya mostrados. Cada resultado indica la distancia y tiene botones para
+guardarlo y abrirlo en Google Maps. El buscador de ciudades actualiza los
+resultados mientras se escribe y muestra la bandera de cada país.
+
 ## APIs utilizadas
 
 Todas las consultas se realizan con `fetch` mediante HTTPS y no requieren clave:
 
 - [Wikipedia GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch) y
   [TextExtracts](https://www.mediawiki.org/wiki/Extension:TextExtracts): artículos
-  cercanos y resúmenes. Se buscan 30 candidatos a 2 km y se muestran hasta 10 lugares.
+  cercanos y resúmenes. Se piden hasta 200 candidatos dentro del radio elegido y se
+  clasifican en tandas de 20. Si el buscador responde que está saturado, se reintenta
+  dos veces.
+- [Wikipedia PageImages](https://www.mediawiki.org/wiki/Extension:PageImages): foto
+  principal de cada lugar.
 - [Wikidata](https://www.mediawiki.org/wiki/Wikibase/API): clasificación de artículos
   para conservar tipos de lugares visitables y sus subtipos inmediatos.
 - [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api): búsqueda de ciudades.
-- [Open-Meteo Forecast](https://open-meteo.com/en/docs): temperatura actual.
+- [Open-Meteo Forecast](https://open-meteo.com/en/docs): tiempo actual (temperatura,
+  sensación térmica, humedad, viento, estado del cielo) y previsión de 7 días con
+  máximas, mínimas, probabilidad de lluvia, índice UV, amanecer y atardecer.
+- [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api): índice
+  europeo de calidad del aire (EAQI), PM2.5, PM10, ozono y NO2.
+- [Flagpedia / flagcdn](https://flagpedia.net/download/api): imagen de la bandera a
+  partir del código de país que devuelve Open-Meteo Geocoding. Se descartó REST
+  Countries porque sus versiones gratuitas están retiradas y la v5 exige clave.
 
 Las pantallas muestran carga, errores y resultados vacíos. Se incluye la fuente
 de los datos; el detalle de Wikipedia enlaza el artículo y su licencia.
@@ -94,6 +122,12 @@ confirmado en iPhone físico el funcionamiento de la ubicación y la persistenci
 - Cada instalación y navegador tiene sus propios datos locales.
 - Las consultas externas necesitan Internet; el tipo de red puede no aparecer en web.
 - El filtro de Wikidata puede omitir lugares con una clasificación más específica.
+- El filtro retro, el tiempo, la calidad del aire, las banderas y la búsqueda por radio
+  se han probado en web; falta comprobarlos en el simulador y en un iPhone físico.
+- En web, el filtro retro descarga CanvasKit (unos 8 MB) la primera vez que se usa.
+- Las ciudades guardadas antes de añadir las banderas no tienen código de país y se
+  muestran sin bandera hasta volver a guardarlas.
+- Wikimedia limita las peticiones muy seguidas (HTTP 429); la app muestra un aviso.
 - La ubicación es puntual, sin seguimiento en segundo plano.
 
 ## Evidencias

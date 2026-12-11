@@ -9,6 +9,7 @@ import FadeIn from '../components/FadeIn';
 import RetroButton from '../components/RetroButton';
 import SaveButton from '../components/SaveButton';
 import PixelIcon from '../components/PixelIcon';
+import Bandera from '../components/Bandera';
 
 const ESPERA_MS = 300;
 
@@ -108,11 +109,15 @@ export default function Ciutats() {
           return (
             <FadeIn key={ciutat.id} delay={i * 40} from={16}>
               <View style={styles.resultat}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{ciutat.nom}</Text>
-                  <Text style={styles.description}>{ciutat.descripcio}</Text>
+                <View style={styles.fila}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{ciutat.nom}</Text>
+                    <Text style={styles.description}>{ciutat.descripcio}</Text>
+                  </View>
+                  <Bandera codiPais={ciutat.codiPais} amplada={54} />
                 </View>
                 <SaveButton
+                  style={{ alignSelf: 'flex-start' }}
                   guardat={guardada}
                   textGuardat="Guardada"
                   onSave={() => guardar(ciutat)}
@@ -143,8 +148,9 @@ const styles = StyleSheet.create({
   info: { fontFamily: fonts.mono, fontSize: 22, color: colors.muted },
   error: { fontFamily: fonts.mono, fontSize: 22, color: colors.berry },
   llista: { gap: 12 },
+  fila: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   resultat: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
+    gap: 12, padding: 14,
     backgroundColor: colors.card, borderWidth: 3, borderColor: colors.ink, borderRadius: 8,
   },
   name: { fontFamily: fonts.mono, fontSize: 26, lineHeight: 26, color: colors.ink },

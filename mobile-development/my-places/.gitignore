@@ -7,3 +7,6 @@ web-build/
 .env
 .env.*
 !.env.example
+
+# Lo genera "pnpm install" (postinstall: setup-skia-web)
+public/canvaskit.wasm

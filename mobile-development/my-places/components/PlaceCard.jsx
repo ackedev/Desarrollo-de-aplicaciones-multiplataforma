@@ -6,6 +6,7 @@ import { PlacesContext } from '../context/PlacesContext';
 import { consultarResumWikipedia } from '../services/properApi';
 import PixelIcon from './PixelIcon';
 import RetroButton from './RetroButton';
+import RetroImage from './RetroImage';
 
 export default function PlaceCard({ lloc }) {
     const { setLlocs, senseConnexio } = useContext(PlacesContext);
@@ -57,6 +58,11 @@ export default function PlaceCard({ lloc }) {
                 onPressOut={() => animar(1)}
                 style={styles.card}
             >
+                {lloc.foto ? (
+                    <View style={styles.foto}>
+                        <RetroImage uri={lloc.foto} height={130} pixel={4} />
+                    </View>
+                ) : null}
                 <View style={styles.top}>
                     <View style={[styles.tag, { backgroundColor: esWikipedia ? colors.sky : colors.mustard }]}>
                         <PixelIcon name={esWikipedia ? 'book' : 'pin'} size={10} />
@@ -87,6 +93,10 @@ const styles = StyleSheet.create({
         backgroundColor: colors.card, padding: 18, gap: 10,
         borderWidth: 3, borderColor: colors.ink, borderRadius: 8, ...hardShadow(5),
         marginRight: 5, marginBottom: 5,
+    },
+    foto: {
+        marginHorizontal: -18, marginTop: -18, marginBottom: 4, overflow: 'hidden',
+        borderBottomWidth: 3, borderColor: colors.ink, borderTopLeftRadius: 5, borderTopRightRadius: 5,
     },
     top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     tag: {

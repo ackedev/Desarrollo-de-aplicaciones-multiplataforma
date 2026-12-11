@@ -1,10 +1,12 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { consultarTemperatura } from '../services/tempsAPI';
+import { consultarTemps, descriureTemps } from '../services/tempsAPI';
 import { colors, fonts, hardShadow, nativeDriver, springs } from '../constants/colors';
 import { PlacesContext } from '../context/PlacesContext';
 import RetroButton from './RetroButton';
+import PixelIcon from './PixelIcon';
+import Bandera from './Bandera';
 
 // Color del "display" según la temperatura: frío → azul, templado → verde, calor → naranja.
 function colorTemperatura(graus) {
@@ -18,7 +20,7 @@ function colorTemperatura(graus) {
 export default function CityCard({ lloc, mostrarEnllac = true }) {
   const { senseConnexio } = useContext(PlacesContext);
   const router = useRouter();
-  const [temperatura, setTemperatura] = useState(null);
+  const [actual, setActual] = useState(null);
   const [error, setError] = useState('');
   const [intent, setIntent] = useState(0);
   const escala = useRef(new Animated.Value(1)).current;
@@ -26,7 +28,7 @@ export default function CityCard({ lloc, mostrarEnllac = true }) {
 
   useEffect(() => {
     let actiu = true;
-    setTemperatura(null);
+    setActual(null);
     setError('');
     if (senseConnexio) {
       setError('Sin conexión. La temperatura se actualizará cuando vuelva Internet.');
@@ -35,8 +37,8 @@ export default function CityCard({ lloc, mostrarEnllac = true }) {
 
     async function carregar() {
       try {
-        const graus = await consultarTemperatura(lloc.latitude, lloc.longitude);
-        if (actiu) setTemperatura(graus);
+        const temps = await consultarTemps(lloc.latitude, lloc.longitude);
+        if (actiu) setActual(temps.actual);
       } catch {
         if (actiu) setError('No se pudo actualizar la temperatura.');
       }
@@ -45,6 +47,9 @@ export default function CityCard({ lloc, mostrarEnllac = true }) {
     carregar();
     return () => { actiu = false; };
   }, [lloc.latitude, lloc.longitude, intent, senseConnexio]);
+
+  const temperatura = actual ? actual.temperatura : null;
+  const estat = actual ? descriureTemps(actual.codi, actual.esDia) : null;
 
   // Cuando llega la temperatura, el número entra con un "pop".
   useEffect(() => {
@@ -61,8 +66,17 @@ export default function CityCard({ lloc, mostrarEnllac = true }) {
     <>
       <View style={styles.row}>
         <View style={styles.info}>
-          <Text style={styles.name}>{lloc.nom}</Text>
+          <View style={styles.nomFila}>
+            <Bandera codiPais={lloc.codiPais} amplada={36} />
+            <Text style={styles.name}>{lloc.nom}</Text>
+          </View>
           <Text style={styles.description}>{lloc.descripcio}</Text>
+          {estat ? (
+            <View style={styles.estat}>
+              <PixelIcon name={estat.icona} size={16} color={colors.orange} />
+              <Text style={styles.estatText}>{estat.text}</Text>
+            </View>
+          ) : null}
         </View>
         <View
           style={[styles.display, { backgroundColor: colorTemperatura(temperatura) }]}
@@ -114,7 +128,10 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   info: { flex: 1, gap: 4 },
-  name: { fontFamily: fonts.mono, fontSize: 30, lineHeight: 30, color: colors.ink },
+  nomFila: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  estat: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  estatText: { fontFamily: fonts.mono, fontSize: 20, color: colors.ink },
+  name: { flexShrink: 1, fontFamily: fonts.mono, fontSize: 30, lineHeight: 30, color: colors.ink },
   description: { fontFamily: fonts.mono, fontSize: 20, lineHeight: 22, color: colors.muted },
   display: {
     minWidth: 84, height: 64, alignItems: 'center', justifyContent: 'center',

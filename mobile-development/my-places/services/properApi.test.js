@@ -130,3 +130,50 @@ test('no consulta Wikipedia con un identificador inválido', async (t) => {
     await assert.rejects(consultarResumWikipedia(NaN), /identificador/);
     assert.equal(peticio.mock.callCount(), 0);
 });
+
+test('cercarCandidats respeta el radio pedido y lo limita a 10 km', async (t) => {
+  const { cercarCandidats } = await import('./properApi.js');
+  const radis = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const params = new URL(url).searchParams;
+    radis.push(params.get('gsradius'));
+    assert.equal(params.get('gslimit'), '200');
+    return { ok: true, json: async () => ({ query: { geosearch: [] } }) };
+  });
+  await cercarCandidats(39.57, 2.65, 5000, 200);
+  await cercarCandidats(39.57, 2.65, 50000, 200);
+  assert.deepEqual(radis, ['5000', '10000']);
+});
+
+test('consultarFotos devuelve solo los artículos que tienen foto', async (t) => {
+  const { consultarFotos } = await import('./properApi.js');
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    assert.equal(new URL(url).searchParams.get('prop'), 'pageimages');
+    return { ok: true, json: async () => ({ query: { pages: [
+      { pageid: 1, thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' } },
+      { pageid: 2 },
+    ] } }) };
+  });
+  assert.deepEqual(await consultarFotos([1, 2]), { 1: 'https://upload.wikimedia.org/a.jpg' });
+});
+
+test('consultarFotos no llama a la API sin identificadores válidos', async (t) => {
+  const { consultarFotos } = await import('./properApi.js');
+  const fetch = t.mock.method(globalThis, 'fetch', async () => ({ ok: true }));
+  assert.deepEqual(await consultarFotos([0, -1]), {});
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('cercarCandidats reintenta cuando el buscador está saturado', async (t) => {
+  const { cercarCandidats } = await import('./properApi.js');
+  let crides = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    crides++;
+    const dades = crides < 2
+      ? { error: { code: 'cirrussearch-too-busy-error' } }
+      : { query: { geosearch: [{ pageid: 1, title: 'Museo', lat: 1, lon: 2 }] } };
+    return { ok: true, json: async () => dades };
+  });
+  assert.equal((await cercarCandidats(1, 2, 2000, 30, 0)).length, 1);
+  assert.equal(crides, 2);
+});

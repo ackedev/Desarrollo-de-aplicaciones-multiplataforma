@@ -42,3 +42,12 @@ test('propaga un fallo de conexión para que la pantalla pueda informar', async 
   t.mock.method(globalThis, 'fetch', async () => { throw new Error('Sin conexión'); });
   await assert.rejects(cercarCiutats('Palma'), /Sin conexión/);
 });
+
+test('guarda el código de país cuando la API lo envía', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => ({ results: [{ id: 1, name: 'Palma', country_code: 'ES', latitude: 39.57, longitude: 2.65 }] }),
+  }));
+  const [ciutat] = await cercarCiutats('Palma');
+  assert.equal(ciutat.codiPais, 'ES');
+});

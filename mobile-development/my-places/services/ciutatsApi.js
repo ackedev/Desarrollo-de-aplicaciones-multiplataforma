@@ -25,6 +25,8 @@ export async function cercarCiutats(nom) {
       tipus: 'ciutat',
       latitude: ciutat.latitude,
       longitude: ciutat.longitude,
+      // Código ISO del país (ES, FR…) para mostrar la bandera.
+      ...(typeof ciutat.country_code === 'string' ? { codiPais: ciutat.country_code } : {}),
     };
   });
 }
