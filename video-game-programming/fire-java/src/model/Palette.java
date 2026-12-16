@@ -47,6 +47,7 @@ private int mix (int v1,int v2,double ratio){
     public static Palette createPalette(){
         List<ColorTargetDTO> targets = new ArrayList<>();
         targets.add(new ColorTargetDTO(0, 0, 0, 0, 0));//negro
+        targets.add(new ColorTargetDTO(8, 134, 35, 0, 255));   // marrón intermedio: suaviza negro → naranja
         targets.add(new ColorTargetDTO(20, 224, 58, 0, 255));
         targets.add(new ColorTargetDTO(80, 255, 208, 32, 255));
         targets.add(new ColorTargetDTO(255 ,  255,255,255, 255));//Blanco
