@@ -47,7 +47,9 @@ private int mix (int v1,int v2,double ratio){
     public static Palette createPalette(){
         List<ColorTargetDTO> targets = new ArrayList<>();
         targets.add(new ColorTargetDTO(0, 0, 0, 0, 0));//negro
+        targets.add(new ColorTargetDTO(4, 60, 12, 0, 128));    // primer rojo oscuro: el fuego aparece poco a poco
         targets.add(new ColorTargetDTO(8, 134, 35, 0, 255));   // marrón intermedio: suaviza negro → naranja
+        targets.add(new ColorTargetDTO(14, 180, 30, 0, 255));  // rojo-naranja más intenso que la media del tramo
         targets.add(new ColorTargetDTO(20, 224, 58, 0, 255));
         targets.add(new ColorTargetDTO(80, 255, 208, 32, 255));
         targets.add(new ColorTargetDTO(255 ,  255,255,255, 255));//Blanco
