@@ -14,6 +14,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.BasicSliderUI;
 
 import presenter.IPresenter;
 
@@ -24,13 +27,14 @@ public class View implements IView, Runnable {
     // Modo oscuro. El cuadro del fuego no usa estos colores (es blanco, ver Viewer)
     private static final Color DARK_BG = new Color(30, 30, 30);
     private static final Color DARK_TEXT = new Color(230, 230, 230);
+    private static final Color BUTTON_BG = new Color(60, 60, 60);
 
     private IPresenter presenter;
     private final JFrame frame;
     private final Viewer viewer;
 
-    // Panel de control. El color "Fire" es null: el modelo usa la paleta original
-    private final String[] colorNames = { "Fire", "Blue", "Green", "Purple", "White" };
+    // Panel de control. El color "Red" es null: el modelo usa la paleta original
+    private final String[] colorNames = { "Red", "Blue", "Green", "Purple", "White" };
     private final Color[] colors = { null, new Color(30, 120, 255), new Color(40, 220, 80),
             new Color(170, 60, 255), new Color(200, 200, 200) };
     private final JComboBox<String> colorBox = new JComboBox<>(colorNames);
@@ -66,7 +70,18 @@ public class View implements IView, Runnable {
         JLabel colorLabel = new JLabel("Color:");
         colorLabel.setForeground(DARK_TEXT);
         powerLabel.setForeground(DARK_TEXT);
+        // En macOS el aspecto nativo ignora los colores: usamos el UI básico para que se vean
+        powerSlider.setUI(new BasicSliderUI(powerSlider));
         powerSlider.setBackground(DARK_BG);
+        colorBox.setUI(new BasicComboBoxUI());
+        colorBox.setBackground(BUTTON_BG);
+        colorBox.setForeground(DARK_TEXT);
+        for (JButton b : new JButton[] { startButton, stopButton, extinguishButton }) {
+            b.setUI(new BasicButtonUI());
+            b.setBackground(BUTTON_BG);
+            b.setForeground(DARK_TEXT);
+            b.setOpaque(true);
+        }
 
         panel.add(colorLabel);
         panel.add(colorBox);
