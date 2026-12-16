@@ -39,7 +39,12 @@ public class View implements IView, Runnable {
             new Color(170, 60, 255), new Color(200, 200, 200) };
     private final JComboBox<String> colorBox = new JComboBox<>(colorNames);
     private final JSlider powerSlider = new JSlider(0, 100, 40);
-    private final JLabel powerLabel = new JLabel("Power: 40%");
+    // Hot points = chispas de la base (antes "Power")
+    private final JLabel powerLabel = new JLabel("Hot points: 40%");
+    private final JSlider coolSlider = new JSlider(0, 100, 30);
+    private final JLabel coolLabel = new JLabel("Cold points: 30%");
+    private final JSlider coolingSlider = new JSlider(0, 10, 1);
+    private final JLabel coolingLabel = new JLabel("Enfriamiento: 1");
     private final JButton startButton = new JButton("Start");
     private final JButton stopButton = new JButton("Stop");
 
@@ -70,6 +75,10 @@ public class View implements IView, Runnable {
         panel.add(Box.createVerticalStrut(12));
         panel.add(powerLabel);
         panel.add(powerSlider);
+        panel.add(coolLabel);
+        panel.add(coolSlider);
+        panel.add(coolingLabel);
+        panel.add(coolingSlider);
         panel.add(Box.createVerticalStrut(12));
         panel.add(buttons);
         return panel;
@@ -104,8 +113,16 @@ public class View implements IView, Runnable {
 
         colorBox.addActionListener(e -> presenter.onColorChanged(colors[colorBox.getSelectedIndex()]));
         powerSlider.addChangeListener(e -> {
-            powerLabel.setText("Power: " + powerSlider.getValue() + "%");
+            powerLabel.setText("Hot points: " + powerSlider.getValue() + "%");
             presenter.onPowerChanged(powerSlider.getValue());
+        });
+        coolSlider.addChangeListener(e -> {
+            coolLabel.setText("Cold points: " + coolSlider.getValue() + "%");
+            presenter.onCoolPointsChanged(coolSlider.getValue());
+        });
+        coolingSlider.addChangeListener(e -> {
+            coolingLabel.setText("Enfriamiento: " + coolingSlider.getValue());
+            presenter.onCoolingChanged(coolingSlider.getValue());
         });
         startButton.addActionListener(e -> {
             presenter.onStart();

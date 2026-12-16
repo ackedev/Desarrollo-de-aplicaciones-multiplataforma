@@ -31,5 +31,7 @@ public class Presenter implements IPresenter {
     @Override public void onStart(){ model.setRunning(true); }
     @Override public void onStop(){ model.setRunning(false); }
     @Override public void onPowerChanged(int percentage){ model.setPower(percentage); }
+    @Override public void onCoolPointsChanged(int percentage){ model.setCoolPoints(percentage); }
+    @Override public void onCoolingChanged(int cooling){ model.setCooling(cooling); }
     @Override public void onColorChanged(Color color){ model.setColor(color); }
 }

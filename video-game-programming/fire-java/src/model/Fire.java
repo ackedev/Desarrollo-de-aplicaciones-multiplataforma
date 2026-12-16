@@ -2,8 +2,8 @@ package model;
 import java.util.Random;
 public class Fire {
     private volatile int sparksPercentage =40;   // volatile: lo cambia el hilo de la UI y lo lee el del modelo
-    private final int CoolPointsPercentage =30;
-    private final int randomizer = 1;
+    private volatile int coolPointsPercentage = 30; // volatile: lo cambia la UI
+    private volatile int cooling = 1;               // 0-10: cuánto se enfría al subir
 
     private final int width;
     private final int height;
@@ -31,7 +31,7 @@ public class Fire {
     public void coolPointsGeneration(){
         int base = height -1;
         for (int x = 0; x < width; x++) {
-            if (random.nextInt(100)<CoolPointsPercentage){
+            if (random.nextInt(100)<coolPointsPercentage){
                 temperatures[base][x]=0;
             }
         }
@@ -47,7 +47,8 @@ public class Fire {
                 int center = temperatures [y+1][x];
                 int right = temperatures [y+1][Math.min(x+1, width -1)];
             
-                int t = (actual + left +right + center)/4 -1;
+                // Enfriamiento aleatorio entre 0 y cooling (0 = no se enfría nada extra)
+                int t = (actual + left + right + center)/4 - random.nextInt(cooling + 1);
 
             temperatures[y][x] = Math.max(t, 0);
             
@@ -57,6 +58,14 @@ public class Fire {
 
     public void setSparksPercentage(int percentage){
         sparksPercentage = Math.max(0, Math.min(100, percentage));
+    }
+
+    public void setCoolPointsPercentage(int percentage){
+        coolPointsPercentage = Math.max(0, Math.min(100, percentage));
+    }
+
+    public void setCooling(int cooling){
+        this.cooling = Math.max(0, Math.min(10, cooling));
     }
 
     public int [][] getTemperature(){return temperatures;}

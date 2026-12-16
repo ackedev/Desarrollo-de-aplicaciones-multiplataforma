@@ -9,5 +9,7 @@ public interface IPresenter {
         void onStart();
         void onStop();
         void onPowerChanged(int percentage);
+        void onCoolPointsChanged(int percentage);
+        void onCoolingChanged(int cooling);
         void onColorChanged(Color color);
 }

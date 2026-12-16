@@ -53,6 +53,12 @@ public class Model implements IModel, Runnable {
     public void setPower(int percentage) { fire.setSparksPercentage(percentage); }
 
     @Override
+    public void setCoolPoints(int percentage) { fire.setCoolPointsPercentage(percentage); }
+
+    @Override
+    public void setCooling(int cooling) { fire.setCooling(cooling); }
+
+    @Override
     public void setColor(Color color) {
         render.setPalette(color == null ? Palette.createPalette() : Palette.createPalette(color));
     }
