@@ -59,15 +59,6 @@ public class Fire {
         sparksPercentage = Math.max(0, Math.min(100, percentage));
     }
 
-    // Borra todo el fuego (todas las temperaturas a 0)
-    public void clear(){
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                temperatures[y][x] = 0;
-            }
-        }
-    }
-
     public int [][] getTemperature(){return temperatures;}
 
     public int getWidth() {return width;}

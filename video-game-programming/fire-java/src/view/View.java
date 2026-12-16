@@ -14,8 +14,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.border.Border;
 import javax.swing.plaf.basic.BasicButtonUI;
-import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicSliderUI;
 
 import presenter.IPresenter;
@@ -26,8 +26,10 @@ public class View implements IView, Runnable {
 
     // Modo oscuro. El cuadro del fuego no usa estos colores (es blanco, ver Viewer)
     private static final Color DARK_BG = new Color(30, 30, 30);
-    private static final Color DARK_TEXT = new Color(230, 230, 230);
-    private static final Color BUTTON_BG = new Color(60, 60, 60);
+    private static final Color DARK_TEXT = new Color(200, 200, 200);
+    private static final Color BUTTON_BG = Color.BLACK;
+    private static final Color BUTTON_BORDER = new Color(90, 90, 90);
+    private static final Color ACTIVE_BORDER = new Color(0, 122, 255);
 
     private IPresenter presenter;
     private final JFrame frame;
@@ -42,7 +44,6 @@ public class View implements IView, Runnable {
     private final JLabel powerLabel = new JLabel("Power: 40%");
     private final JButton startButton = new JButton("Start");
     private final JButton stopButton = new JButton("Stop");
-    private final JButton extinguishButton = new JButton("Extinguish");
 
     public View() {
         viewer = new Viewer ();
@@ -52,7 +53,7 @@ public class View implements IView, Runnable {
         frame.getContentPane().setBackground(DARK_BG);
         frame.add(viewer, BorderLayout.CENTER); // Añadimos viewer a la ventana principal
         frame.add(createControlPanel(), BorderLayout.EAST);
-        startButton.setEnabled(false);   // arranca en marcha
+        setActiveButton(true);   // arranca en marcha
     }
 
     private JPanel createControlPanel() {
@@ -61,27 +62,20 @@ public class View implements IView, Runnable {
         panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         panel.setBackground(DARK_BG);
 
+        // En macOS el aspecto nativo ignora los colores: el UI básico sí respeta los nuestros
+        powerSlider.setUI(new BasicSliderUI(powerSlider));
+        powerSlider.setBackground(DARK_BG);
+        styleButton(startButton);
+        styleButton(stopButton);
+
         JPanel buttons = new JPanel();
         buttons.setBackground(DARK_BG);
         buttons.add(startButton);
         buttons.add(stopButton);
-        buttons.add(extinguishButton);
 
         JLabel colorLabel = new JLabel("Color:");
         colorLabel.setForeground(DARK_TEXT);
         powerLabel.setForeground(DARK_TEXT);
-        // En macOS el aspecto nativo ignora los colores: usamos el UI básico para que se vean
-        powerSlider.setUI(new BasicSliderUI(powerSlider));
-        powerSlider.setBackground(DARK_BG);
-        colorBox.setUI(new BasicComboBoxUI());
-        colorBox.setBackground(BUTTON_BG);
-        colorBox.setForeground(DARK_TEXT);
-        for (JButton b : new JButton[] { startButton, stopButton, extinguishButton }) {
-            b.setUI(new BasicButtonUI());
-            b.setBackground(BUTTON_BG);
-            b.setForeground(DARK_TEXT);
-            b.setOpaque(true);
-        }
 
         panel.add(colorLabel);
         panel.add(colorBox);
@@ -91,6 +85,27 @@ public class View implements IView, Runnable {
         panel.add(Box.createVerticalStrut(12));
         panel.add(buttons);
         return panel;
+    }
+
+    private void styleButton(JButton button) {
+        button.setUI(new BasicButtonUI());
+        button.setBackground(BUTTON_BG);
+        button.setForeground(DARK_TEXT);
+        button.setOpaque(true);
+        button.setFocusPainted(false);
+    }
+
+    // Marca con borde azul el botón del estado actual (Start si está en marcha, Stop si no)
+    private void setActiveButton(boolean running) {
+        startButton.setBorder(buttonBorder(running));
+        stopButton.setBorder(buttonBorder(!running));
+    }
+
+    private Border buttonBorder(boolean active) {
+        Color line = active ? ACTIVE_BORDER : BUTTON_BORDER;
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(line, 1),
+                BorderFactory.createEmptyBorder(6, 14, 6, 14));
     }
 
 
@@ -105,19 +120,11 @@ public class View implements IView, Runnable {
         });
         startButton.addActionListener(e -> {
             presenter.onStart();
-            startButton.setEnabled(false);
-            stopButton.setEnabled(true);
+            setActiveButton(true);
         });
         stopButton.addActionListener(e -> {
             presenter.onStop();
-            startButton.setEnabled(true);
-            stopButton.setEnabled(false);
-        });
-        // Para la animación y borra el fuego que queda en pantalla
-        extinguishButton.addActionListener(e -> {
-            presenter.onExtinguish();
-            startButton.setEnabled(true);
-            stopButton.setEnabled(false);
+            setActiveButton(false);
         });
     }
 

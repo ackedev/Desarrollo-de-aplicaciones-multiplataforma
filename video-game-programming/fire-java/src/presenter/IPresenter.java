@@ -10,5 +10,4 @@ public interface IPresenter {
         void onStop();
         void onPowerChanged(int percentage);
         void onColorChanged(Color color);
-        void onExtinguish();
 }

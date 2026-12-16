@@ -9,5 +9,4 @@ public interface IModel {
     void setRunning(boolean running);
     void setPower(int percentage);
     void setColor(Color color);   // null = fuego original
-    void extinguish();            // para y borra el fuego
 }

@@ -49,13 +49,6 @@ public class Model implements IModel, Runnable {
     @Override
     public void setRunning(boolean running) { this.running = running; }
 
-    // Para la animación y borra el fuego (el "humo" de la pantalla desaparece)
-    @Override
-    public synchronized void extinguish() {
-        running = false;
-        fire.clear();
-    }
-
     @Override
     public void setPower(int percentage) { fire.setSparksPercentage(percentage); }
 
