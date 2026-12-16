@@ -21,6 +21,10 @@ import presenter.IPresenter;
 public class View implements IView, Runnable {
     private final int FRAME_MS = 10;
 
+    // Modo oscuro. El cuadro del fuego no usa estos colores (es blanco, ver Viewer)
+    private static final Color DARK_BG = new Color(30, 30, 30);
+    private static final Color DARK_TEXT = new Color(230, 230, 230);
+
     private IPresenter presenter;
     private final JFrame frame;
     private final Viewer viewer;
@@ -34,12 +38,14 @@ public class View implements IView, Runnable {
     private final JLabel powerLabel = new JLabel("Power: 40%");
     private final JButton startButton = new JButton("Start");
     private final JButton stopButton = new JButton("Stop");
+    private final JButton extinguishButton = new JButton("Extinguish");
 
     public View() {
         viewer = new Viewer ();
 
         frame = new JFrame("Fire Animation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.getContentPane().setBackground(DARK_BG);
         frame.add(viewer, BorderLayout.CENTER); // Añadimos viewer a la ventana principal
         frame.add(createControlPanel(), BorderLayout.EAST);
         startButton.setEnabled(false);   // arranca en marcha
@@ -49,12 +55,20 @@ public class View implements IView, Runnable {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        panel.setBackground(DARK_BG);
 
         JPanel buttons = new JPanel();
+        buttons.setBackground(DARK_BG);
         buttons.add(startButton);
         buttons.add(stopButton);
+        buttons.add(extinguishButton);
 
-        panel.add(new JLabel("Color:"));
+        JLabel colorLabel = new JLabel("Color:");
+        colorLabel.setForeground(DARK_TEXT);
+        powerLabel.setForeground(DARK_TEXT);
+        powerSlider.setBackground(DARK_BG);
+
+        panel.add(colorLabel);
         panel.add(colorBox);
         panel.add(Box.createVerticalStrut(12));
         panel.add(powerLabel);
@@ -65,10 +79,10 @@ public class View implements IView, Runnable {
     }
 
 
-    @Override 
+    @Override
     public void setPresenter(IPresenter presenter){
         this.presenter = presenter;
-        
+
         colorBox.addActionListener(e -> presenter.onColorChanged(colors[colorBox.getSelectedIndex()]));
         powerSlider.addChangeListener(e -> {
             powerLabel.setText("Power: " + powerSlider.getValue() + "%");
@@ -84,14 +98,20 @@ public class View implements IView, Runnable {
             startButton.setEnabled(true);
             stopButton.setEnabled(false);
         });
+        // Para la animación y borra el fuego que queda en pantalla
+        extinguishButton.addActionListener(e -> {
+            presenter.onExtinguish();
+            startButton.setEnabled(true);
+            stopButton.setEnabled(false);
+        });
     }
 
-    @Override 
+    @Override
     public void start(){
         // Window size:
         BufferedImage first = presenter.getImage();
 
-        
+
         viewer.setPreferredSize(new Dimension(first.getWidth(), first.getHeight()));
         viewer.setImage(first); //Use first to set window
 
@@ -99,7 +119,7 @@ public class View implements IView, Runnable {
         frame.pack();
         frame.setVisible(true);
 
-        //Thread - start to render   
+        //Thread - start to render
         Thread thread = new Thread(this, "View-Fire");
         thread.setDaemon(true);
         thread.start();
@@ -109,7 +129,7 @@ public class View implements IView, Runnable {
     public void run(){
         while(true){
             viewer.setImage(presenter.getImage());
-            
+
             try{
                 Thread.sleep(FRAME_MS);
 
