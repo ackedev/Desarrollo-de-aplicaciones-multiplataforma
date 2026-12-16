@@ -16,7 +16,6 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.border.Border;
 import javax.swing.plaf.basic.BasicButtonUI;
-import javax.swing.plaf.basic.BasicSliderUI;
 
 import presenter.IPresenter;
 
@@ -24,11 +23,10 @@ import presenter.IPresenter;
 public class View implements IView, Runnable {
     private final int FRAME_MS = 10;
 
-    // Modo oscuro. El cuadro del fuego no usa estos colores (es blanco, ver Viewer)
-    private static final Color DARK_BG = new Color(30, 30, 30);
-    private static final Color DARK_TEXT = new Color(200, 200, 200);
-    private static final Color BUTTON_BG = Color.BLACK;
-    private static final Color BUTTON_BORDER = new Color(90, 90, 90);
+    // Panel de control en modo claro. El cuadro del fuego es blanco (ver Viewer)
+    private static final Color BUTTON_BG = Color.WHITE;
+    private static final Color BUTTON_TEXT = new Color(30, 30, 30);
+    private static final Color BUTTON_BORDER = new Color(180, 180, 180);
     private static final Color ACTIVE_BORDER = new Color(0, 122, 255);
 
     private IPresenter presenter;
@@ -50,7 +48,6 @@ public class View implements IView, Runnable {
 
         frame = new JFrame("Fire Animation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.getContentPane().setBackground(DARK_BG);
         frame.add(viewer, BorderLayout.CENTER); // Añadimos viewer a la ventana principal
         frame.add(createControlPanel(), BorderLayout.EAST);
         setActiveButton(true);   // arranca en marcha
@@ -60,24 +57,15 @@ public class View implements IView, Runnable {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        panel.setBackground(DARK_BG);
 
-        // En macOS el aspecto nativo ignora los colores: el UI básico sí respeta los nuestros
-        powerSlider.setUI(new BasicSliderUI(powerSlider));
-        powerSlider.setBackground(DARK_BG);
         styleButton(startButton);
         styleButton(stopButton);
 
         JPanel buttons = new JPanel();
-        buttons.setBackground(DARK_BG);
         buttons.add(startButton);
         buttons.add(stopButton);
 
-        JLabel colorLabel = new JLabel("Color:");
-        colorLabel.setForeground(DARK_TEXT);
-        powerLabel.setForeground(DARK_TEXT);
-
-        panel.add(colorLabel);
+        panel.add(new JLabel("Color:"));
         panel.add(colorBox);
         panel.add(Box.createVerticalStrut(12));
         panel.add(powerLabel);
@@ -87,10 +75,11 @@ public class View implements IView, Runnable {
         return panel;
     }
 
+    // El UI básico respeta los colores (en macOS el nativo los ignora)
     private void styleButton(JButton button) {
         button.setUI(new BasicButtonUI());
         button.setBackground(BUTTON_BG);
-        button.setForeground(DARK_TEXT);
+        button.setForeground(BUTTON_TEXT);
         button.setOpaque(true);
         button.setFocusPainted(false);
     }
