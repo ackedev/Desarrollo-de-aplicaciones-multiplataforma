@@ -50,8 +50,10 @@ java ClienteGUI                    # localhost 1234
 java ClienteGUI 192.168.1.23 1234  # another computer
 ```
 
-The server and port can also be changed in the window before pressing Connect. Networking runs on its own thread so the
-window does not freeze while a sequential server is busy.
+![GUI client connected to the multithreaded server after pressing "Ver puntuaciones (get)"](img/cliente-gui.jpg)
+
+The server and port can also be changed in the window before pressing Connect (`Conectar`). Networking runs on its own
+thread so the window does not freeze while a sequential server is busy.
 
 ## Try it with a classmate
 
