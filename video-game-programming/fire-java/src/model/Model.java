@@ -1,6 +1,5 @@
 package model;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 public class Model implements IModel, Runnable {
@@ -8,14 +7,14 @@ public class Model implements IModel, Runnable {
     private final int height = 200;
     private final int frameMS = 33;  // 30fps
 
-    private volatile boolean running = true;   // Start/Stop del panel
+    private boolean running = true;   // Start/Stop del panel
 
     private final Fire fire;
     private final Render render;
 
     public Model() {
         fire = new Fire(width, height);
-        render = new Render(fire, Palette.createPalette());
+        render = new Render(width, height, Palette.createPalette());
     }
 
     @Override
@@ -29,7 +28,7 @@ public class Model implements IModel, Runnable {
     @Override
     public void run() {
         while (true) {
-            if (running) update();
+            update();
             try {
                 Thread.sleep(frameMS);
 
@@ -39,33 +38,39 @@ public class Model implements IModel, Runnable {
         }
     }
 
+    // Todos los métodos del modelo son synchronized: comparten el mismo candado (this),
+    // así el hilo del modelo, el de la vista y el de eventos nunca tocan el fuego a la vez
     private synchronized void update() {
+        if (!running) return;
         fire.sparksGeneration();
         fire.coolPointsGeneration();
         fire.updateFlames();
-
-    }
-    
-    @Override
-    public void setRunning(boolean running) { this.running = running; }
-
-    @Override
-    public void setPower(int percentage) { fire.setSparksPercentage(percentage); }
-
-    @Override
-    public void setCoolPoints(int percentage) { fire.setCoolPointsPercentage(percentage); }
-
-    @Override
-    public void setCooling(int cooling) { fire.setCooling(cooling); }
-
-    @Override
-    public void setColor(Color color) {
-        render.setPalette(color == null ? Palette.createPalette() : Palette.createPalette(color));
     }
 
     @Override
-    public BufferedImage getImage() {
+    public synchronized BufferedImage getImage() {
         return render.getImage(fire);
     }
+
+    @Override
+    public synchronized void setRunning(boolean running) { this.running = running; }
+
+    @Override
+    public synchronized void setSparksPercentage(int percentage) { fire.setSparksPercentage(percentage); }
+
+    @Override
+    public synchronized void setCoolPointsPercentage(int percentage) { fire.setCoolPointsPercentage(percentage); }
+
+    @Override
+    public synchronized void setCooling(int cooling) { fire.setCooling(cooling); }
+
+    @Override
+    public synchronized int getSparksPercentage() { return fire.getSparksPercentage(); }
+
+    @Override
+    public synchronized int getCoolPointsPercentage() { return fire.getCoolPointsPercentage(); }
+
+    @Override
+    public synchronized int getCooling() { return fire.getCooling(); }
 
 }

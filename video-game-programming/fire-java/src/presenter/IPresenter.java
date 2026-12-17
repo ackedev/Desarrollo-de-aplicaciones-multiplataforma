@@ -1,6 +1,5 @@
 package presenter;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 public interface IPresenter {
@@ -8,8 +7,7 @@ public interface IPresenter {
         BufferedImage getImage();
         void onStart();
         void onStop();
-        void onPowerChanged(int percentage);
+        void onSparksChanged(int percentage);
         void onCoolPointsChanged(int percentage);
         void onCoolingChanged(int cooling);
-        void onColorChanged(Color color);
 }

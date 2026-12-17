@@ -9,7 +9,6 @@ import javax.swing.Box;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -33,18 +32,13 @@ public class View implements IView, Runnable {
     private final JFrame frame;
     private final Viewer viewer;
 
-    // Panel de control. El color "Red" es null: el modelo usa la paleta original
-    private final String[] colorNames = { "Red", "Blue", "Green", "Purple", "White" };
-    private final Color[] colors = { null, new Color(30, 120, 255), new Color(40, 220, 80),
-            new Color(170, 60, 255), new Color(200, 200, 200) };
-    private final JComboBox<String> colorBox = new JComboBox<>(colorNames);
-    private final JSlider powerSlider = new JSlider(0, 100, 40);
-    // Hot points = chispas de la base (antes "Power")
-    private final JLabel powerLabel = new JLabel("Hot points: 40%");
-    private final JSlider coolSlider = new JSlider(0, 100, 30);
-    private final JLabel coolLabel = new JLabel("Cold points: 30%");
-    private final JSlider coolingSlider = new JSlider(0, 10, 1);
-    private final JLabel coolingLabel = new JLabel("Enfriamiento: 1");
+    // Panel de control. Los valores iniciales no se ponen aquí: llegan con showValues()
+    private final JSlider sparksSlider = new JSlider(0, 100);
+    private final JLabel sparksLabel = new JLabel();
+    private final JSlider coolPointsSlider = new JSlider(0, 100);
+    private final JLabel coolPointsLabel = new JLabel();
+    private final JSlider coolingSlider = new JSlider(0, 10);
+    private final JLabel coolingLabel = new JLabel();
     private final JButton startButton = new JButton("Start");
     private final JButton stopButton = new JButton("Stop");
 
@@ -70,13 +64,10 @@ public class View implements IView, Runnable {
         buttons.add(startButton);
         buttons.add(stopButton);
 
-        panel.add(new JLabel("Color:"));
-        panel.add(colorBox);
-        panel.add(Box.createVerticalStrut(12));
-        panel.add(powerLabel);
-        panel.add(powerSlider);
-        panel.add(coolLabel);
-        panel.add(coolSlider);
+        panel.add(sparksLabel);
+        panel.add(sparksSlider);
+        panel.add(coolPointsLabel);
+        panel.add(coolPointsSlider);
         panel.add(coolingLabel);
         panel.add(coolingSlider);
         panel.add(Box.createVerticalStrut(12));
@@ -107,21 +98,36 @@ public class View implements IView, Runnable {
     }
 
 
+    // Pone los sliders con los valores del modelo y actualiza los textos
+    @Override
+    public void showValues(int sparksPercentage, int coolPointsPercentage, int cooling){
+        sparksSlider.setValue(sparksPercentage);
+        coolPointsSlider.setValue(coolPointsPercentage);
+        coolingSlider.setValue(cooling);
+        refreshLabels();
+    }
+
+    private void refreshLabels() {
+        sparksLabel.setText("Sparks: " + sparksSlider.getValue() + "%");
+        coolPointsLabel.setText("Cool points: " + coolPointsSlider.getValue() + "%");
+        coolingLabel.setText("Cooling: " + coolingSlider.getValue());
+    }
+
+    // Listeners: los ejecuta el hilo de eventos de Swing (EDT) cuando el usuario toca un control
     @Override
     public void setPresenter(IPresenter presenter){
         this.presenter = presenter;
 
-        colorBox.addActionListener(e -> presenter.onColorChanged(colors[colorBox.getSelectedIndex()]));
-        powerSlider.addChangeListener(e -> {
-            powerLabel.setText("Hot points: " + powerSlider.getValue() + "%");
-            presenter.onPowerChanged(powerSlider.getValue());
+        sparksSlider.addChangeListener(e -> {
+            refreshLabels();
+            presenter.onSparksChanged(sparksSlider.getValue());
         });
-        coolSlider.addChangeListener(e -> {
-            coolLabel.setText("Cold points: " + coolSlider.getValue() + "%");
-            presenter.onCoolPointsChanged(coolSlider.getValue());
+        coolPointsSlider.addChangeListener(e -> {
+            refreshLabels();
+            presenter.onCoolPointsChanged(coolPointsSlider.getValue());
         });
         coolingSlider.addChangeListener(e -> {
-            coolingLabel.setText("Enfriamiento: " + coolingSlider.getValue());
+            refreshLabels();
             presenter.onCoolingChanged(coolingSlider.getValue());
         });
         startButton.addActionListener(e -> {

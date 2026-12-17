@@ -33,17 +33,7 @@ private int mix (int v1,int v2,double ratio){
     return (int) Math.round(v1 + (v2-v1)*ratio);
 }
 
-    // Misma forma que la paleta original, pero con el color elegido en medio
-    public static Palette createPalette(Color base){
-        List<ColorTargetDTO> targets = new ArrayList<>();
-        targets.add(new ColorTargetDTO(0, 0, 0, 0, 0));
-        targets.add(new ColorTargetDTO(8, (int)(base.getRed()*0.6), (int)(base.getGreen()*0.6), (int)(base.getBlue()*0.6), 255));
-        targets.add(new ColorTargetDTO(80, base.getRed(), base.getGreen(), base.getBlue(), 255));
-        targets.add(new ColorTargetDTO(255, 255, 255, 255, 255));
-
-        return new Palette(targets);
-    }
-
+    // Única paleta: negro → humo → marrón → rojo-naranja → naranja → amarillo → blanco
     public static Palette createPalette(){
         List<ColorTargetDTO> targets = new ArrayList<>();
         targets.add(new ColorTargetDTO(0, 0, 0, 0, 0));//negro

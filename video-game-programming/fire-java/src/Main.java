@@ -10,9 +10,9 @@ import view.View;
 public class Main {
     public static void main (String[] args) {
         SwingUtilities.invokeLater(() -> {
-                IModel IModel = new Model();
-                IView IView = new View();
-                IPresenter presenter = new Presenter (IModel, IView);
+                IModel model = new Model();
+                IView view = new View();
+                IPresenter presenter = new Presenter (model, view);
 
                 //Ejecución total
                 presenter.start();

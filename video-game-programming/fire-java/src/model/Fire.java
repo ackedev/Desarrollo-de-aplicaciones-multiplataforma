@@ -1,9 +1,10 @@
 package model;
 import java.util.Random;
 public class Fire {
-    private volatile int sparksPercentage =40;   // volatile: lo cambia el hilo de la UI y lo lee el del modelo
-    private volatile int coolPointsPercentage = 30; // volatile: lo cambia la UI
-    private volatile int cooling = 1;               // 0-10: cuánto se enfría al subir
+    // Valores por defecto: solo están aquí. La vista los recibe a través del presenter
+    private int sparksPercentage = 40;
+    private int coolPointsPercentage = 30;
+    private int cooling = 1;               // 0-10: cuánto se enfría al subir
 
     private final int width;
     private final int height;
@@ -67,6 +68,10 @@ public class Fire {
     public void setCooling(int cooling){
         this.cooling = Math.max(0, Math.min(10, cooling));
     }
+
+    public int getSparksPercentage(){ return sparksPercentage; }
+    public int getCoolPointsPercentage(){ return coolPointsPercentage; }
+    public int getCooling(){ return cooling; }
 
     public int [][] getTemperature(){return temperatures;}
 
